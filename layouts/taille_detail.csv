@@ -1,0 +1,8 @@
+valid_from,valid_to,field,start,end,type,decimals,sas_read,note
+2025,,v1,1,1,integer,0,TRUE,type de ligne (2 = frequence)
+2025,,no_ech,2,4,integer,0,FALSE,no echantillonnage DRP (SAS takes it from the header)
+2025,,date,5,12,character,0,FALSE,jj/mm/aa
+2025,,taille,13,15,integer,0,TRUE,length class (mm)
+2025,,nb_vif,17,19,integer,0,TRUE,nombre de petoncles vivants
+2025,,nb_mort,20,22,integer,0,TRUE,nombre de petoncles morts
+2025,,esp,24,24,integer,0,FALSE,code espece (SAS takes it from the header)

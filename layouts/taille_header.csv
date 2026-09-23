@@ -1,0 +1,31 @@
+valid_from,valid_to,field,start,end,type,decimals,sas_read,note
+2025,,v1,1,1,integer,0,TRUE,type de ligne (1 = header)
+2025,,nbpc,2,7,integer,0,TRUE,code de bateau
+2025,,jour,8,9,integer,0,TRUE,date echantillonnage (jj/mm/aa)
+2025,,mois,11,12,integer,0,TRUE,
+2025,,an,14,15,integer,0,TRUE,2-digit year
+2025,,zone,17,19,character,0,TRUE,zone de peche
+2025,,quad,20,23,character,0,TRUE,fond de peche
+2025,,frac_ech,25,27,integer,0,TRUE,fraction echantillonnee
+2025,,district,29,31,character,0,FALSE,district de debarquement; read as text: 2025 values "4 4" and "428" (col 29 always 4?)
+2025,,nb_trait,33,35,integer,0,TRUE,nombre total de traits
+2025,,la_deg_m,41,42,integer,0,TRUE,latitude debut (spec 41-47 ddmm.mm)
+2025,,la_min_m,43,46,double,2,TRUE,
+2025,,lo_deg_m,48,49,integer,0,TRUE,longitude debut (spec 48-54 ddmm.mm; west)
+2025,,lo_min_m,50,53,double,2,TRUE,
+2025,,la_deg_r,55,56,integer,0,TRUE,latitude finale (spec 55-61 ddmm.mm)
+2025,,la_min_r,57,60,double,2,TRUE,
+2025,,lo_deg_r,62,63,integer,0,TRUE,longitude finale (spec 62-68 ddmm.mm; west)
+2025,,lo_min_r,64,67,double,2,TRUE,
+2025,,duree,69,70,integer,0,TRUE,duree du trait (minutes; unit not in spec)
+2025,,comment,77,136,character,0,TRUE,commentaires
+2025,,esp,137,137,integer,0,TRUE,code espece (1 = petoncle geant; 2 = petoncle d'Islande)
+2025,,no_ech,138,140,integer,0,TRUE,no echantillonnage DRP (SAS step 1 reads as text)
+2025,,larg_m,141,144,double,1,TRUE,largeur de l'engin (m)
+2025,,pds_deb,145,151,double,1,TRUE,poids total debarque (kg); step 1 misreads it as 145-150 (unused there)
+2025,,typ_deb,152,152,character,0,TRUE,type de poids total (C = coquille; M = muscle); step 1 misreads it at 151
+2025,,trait,153,155,integer,0,TRUE,numero de trait (step 3 calls it no_trait)
+2025,,pd_trait,156,160,double,1,TRUE,poids de capture du trait (kg)
+2025,,typ_tr,161,161,character,0,TRUE,type de poids de capture (C = coquille; M = muscle)
+2025,,prof,162,164,integer,0,TRUE,profondeur (unit not in spec)
+2025,,vitesse,166,168,double,1,TRUE,vitesse (knots)

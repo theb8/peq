@@ -53,7 +53,7 @@ peq/
 - **renv** with committed `renv.lock`; library in `peq/renv/library` (sandbox only allows writes inside peq).
 - Internal package structure (`R/` functions, `DESCRIPTION`, `testthat`).
 - Orchestration: `main.R` for now ({targets} possible later).
-- Packages: `readr::read_fwf` (latin1, converted to plain data.frame on read), base R for table manipulation (`reshape`, `merge`, `aggregate`; no dplyr/tidyr), `lubridate`, `yaml`, `testthat`, `foreign` (legacy .dbf for parity).
+- Packages: fixed-width files read in base R (`readLines` + `substring`; no readr), base R for table manipulation (`reshape`, `merge`, `aggregate`; no dplyr/tidyr), `lubridate`, `yaml`, `testthat`, `foreign` (legacy .dbf for parity).
   `sf` for geospatial work (tow distances replace `GEO_SAS.SUB`); needs GDAL/GEOS/PROJ/udunits system libs
   (`sudo apt install libgdal-dev libgeos-dev libproj-dev libudunits2-dev`), not installed yet.
 
@@ -62,11 +62,25 @@ peq/
 - A run for year Y uses only rows valid in Y.
 
 ### Layouts
-- Reconstructed from **each year's SAS `input` statements** (simplest source of truth).
+- Official spec: `claude_context/Format des fichiers.doc` (IML, 1997, rev. 2003): positions, codes and units of
+  both files. Layouts follow the spec, cross-checked with **each year's SAS `input` statements** and the raw bytes
+  (spec ranges sometimes include a trailing blank column).
 - One file per dataset × record type: `taille_header.csv`, `taille_detail.csv`, `poids_header.csv`, `poids_detail.csv`
   (dataset names = input names in `sources.yml`: `taille` = at-sea `petflq*.dat`, `poids` = port `petfpq*.dat`).
-- Columns: `valid_from, valid_to, field, start, end, type, decimals`.
+- Columns: `valid_from, valid_to, field, start, end, type, decimals, sas_read, note`
+  (`type` = integer/double/character; `sas_read = FALSE` for fields present in the file but never read by SAS,
+  kept for checks, e.g. detail `no_ech`/`esp`/date vs header).
+- Numeric fields follow the SAS `w.d` informat: implied decimals only when the field has no decimal point
+  (`0753` with `.2` → 7.53; `5.2` stays 5.2). A non-numeric value stops the run with its line numbers.
+- Reading: base `readLines(encoding = "latin1")` + `substring()` (Latin-1 = 1 byte/char, so SAS columns = character
+  positions). Details belong to the preceding header (`header_id`), as with SAS `retain`.
 - Files have two record types: `v1 = 1` in column 1 = header (tow/sample), otherwise detail (size classes / weights).
+
+### Glossary (legacy field names)
+`pds`/`pd` = poids (weight), `esp` = espèce (1 = pétoncle géant, 2 = pétoncle d'Islande), `typ` = type,
+`deb` = débarquement (landing), `ech` = échantillon (sample), `cat` = catégorie, `quad` = fond de pêche (fishing ground),
+`nbpc` = boat code, `typ_deb`/`typ_tr`/`typ_cat`: C = coquille (shell), M = muscle; `typ_ech`: P = poids, T = taille.
+Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1); duree presumably minutes (not in spec).
 
 ### Rules (zone, zone_journ, gisement, …)
 - **Structured columns only**, no R expressions in CSVs.
@@ -128,13 +142,19 @@ two points on the Clarke 1866 ellipsoid (a = 6378.2064, b = 6356.5838 km). Step 
 v1 1 (=1 header)  nbpc 2-7  jour 8-9  mois 11-12  an 14-15  zone $17-19  quad $20-23  frac_ech 25-27
 nb_trait 33-35  la_deg_m 41-42  la_min_m 43-46 .2  lo_deg_m 48-49  lo_min_m 50-53 .2
 la_deg_r 55-56  la_min_r 57-60 .2  lo_deg_r 62-63  lo_min_r 64-67 .2  duree 69-70  comment $77-136
-esp 137  no_ech $138-140  larg_m 141-144  pds_deb 145-150  typ_deb $151  trait 153-155
+esp 137  no_ech $138-140  larg_m 141-144  pds_deb 145-151  typ_deb $152  trait 153-155
 pd_trait 156-160  typ_tr $161  prof 162-164  vitesse 166-168 .1
 ```
 Detail records (step 2/3): `taille 13-15  nb_vif 17-19  nb_mort 20-22`. `petfpq25.dat` detail: `poids 13-15` (`lrecl=105`).
-Note: `.2`/`.1` = implied decimals in SAS.
+Note: `.2`/`.1` = implied decimals in SAS. Step 1 reads `pds_deb 145-150`/`typ_deb $151` (wrong, but unused there);
+step 3 reads them correctly (`145-151 .1`/`$152`). Full layouts, incl. `petfpq25.dat`, are in `layouts/*.csv`.
+Records 2025: `petflq25.dat` 35 headers + 1318 details; `petfpq25.dat` 11 headers + 266 details.
+`petflq` header cols 29–31 = district de débarquement (spec), read as text: 2025 values `4 4` and `428`; the port file
+gives district 4 / 28 for the same boats → col 29 may be a separate code (to check). `petfpq` header 42–44 = nb total
+de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS.
 
 ## Known legacy bugs / oddities found so far
+- `1-Peq2025_u_se.sas` reads `pds_deb`/`typ_deb` one column off (145-150/151 instead of 145-151/152); unused in step 1.
 - `1-Peq2025_u_se.sas` line ~920 hard-codes `an=2022` → 2025 `Peq2025s__u_SE.trait.dbf` labels rows as 2022.
 - Program headers still say `Peq2022…` (copied forward each year).
 - Ziff (out of scope, for reference): 2024/2025 `1-P_Zif`, `2-P_Valid`, `4-P_Summ` point at 2022 inputs; path typos

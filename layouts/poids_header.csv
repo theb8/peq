@@ -1,0 +1,22 @@
+valid_from,valid_to,field,start,end,type,decimals,sas_read,note
+2025,,v1,1,1,integer,0,TRUE,type de ligne (1 = header)
+2025,,nbpc,2,7,integer,0,TRUE,code de bateau
+2025,,district,8,10,integer,0,TRUE,district de debarquement
+2025,,pds_deb,12,17,double,0,TRUE,poids debarque (unit not in spec)
+2025,,typ_deb,18,18,character,0,FALSE,type de poids debarque (C = coquille; M = muscle)
+2025,,jour,20,21,integer,0,TRUE,date echantillonnage (spec 20-27 jj/mm/aa)
+2025,,mois,23,24,integer,0,TRUE,
+2025,,an,26,27,integer,0,TRUE,2-digit year
+2025,,port,29,30,integer,0,TRUE,localite de debarquement
+2025,,zone,31,33,character,0,TRUE,zone de peche
+2025,,quad,34,37,character,0,TRUE,fond de peche
+2025,,engin,38,41,character,0,FALSE,engin (category)
+2025,,nb_trait,42,44,integer,0,FALSE,nombre total de traits
+2025,,nb_cat,45,46,integer,0,TRUE,nombre de categories
+2025,,cat_ech,47,48,integer,0,TRUE,categorie echantillonnee
+2025,,pds_cat,50,55,double,0,TRUE,poids de la categorie
+2025,,typ_cat,56,56,character,0,FALSE,type de poids de la categorie (C = coquille; M = muscle)
+2025,,pds_ech,58,62,double,0,FALSE,poids echantillonne (blank in 2025)
+2025,,typ_ech,63,63,character,0,TRUE,type de mesure (P = poids; T = taille)
+2025,,esp,65,65,integer,0,TRUE,code espece (1 = petoncle geant; 2 = petoncle d'Islande)
+2025,,no_ech,67,69,integer,0,TRUE,no echantillonnage DRP (SAS reads 67-70)

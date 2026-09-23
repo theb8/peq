@@ -20,3 +20,9 @@ message("  output dir: ", cfg$out_dir)
 
 files <- check_sources(cfg)
 message("  sources: ", nrow(files), " files checked (sha256 ok)")
+
+raw <- list(taille = read_raw(cfg, "taille"), poids = read_raw(cfg, "poids"))
+for (dataset in names(raw)) {
+  message("  ", dataset, ": ", nrow(raw[[dataset]]$header), " headers, ",
+          nrow(raw[[dataset]]$detail), " details")
+}

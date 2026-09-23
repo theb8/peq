@@ -1,0 +1,7 @@
+valid_from,valid_to,field,start,end,type,decimals,sas_read,note
+2025,,v1,1,1,integer,0,TRUE,type de ligne (2 = frequence)
+2025,,no_ech,2,4,integer,0,FALSE,no echantillonnage DRP (SAS takes it from the header)
+2025,,date,5,12,character,0,FALSE,jj/mm/aa
+2025,,poids,13,15,integer,0,TRUE,muscle weight class (unit not in spec)
+2025,,nb,17,19,integer,0,TRUE,nombre d'individus
+2025,,esp,20,20,integer,0,FALSE,code espece (SAS takes it from the header)

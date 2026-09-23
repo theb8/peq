@@ -10,7 +10,6 @@ Encoding: UTF-8
 Imports:
     foreign,
     lubridate,
-    readr,
     yaml
 Suggests:
     pkgload,

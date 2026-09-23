@@ -29,3 +29,7 @@ _targets/
 .zprofile
 .zshrc
 .claude/
+
+# Local, not part of the project
+peq.Rproj
+claude_context/

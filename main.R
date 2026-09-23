@@ -1,0 +1,19 @@
+#!/usr/bin/env Rscript
+# Usage: Rscript main.R --year 2025
+
+parse_args <- function(args) {
+  i <- match("--year", args)
+  if (is.na(i) || i == length(args)) {
+    stop("Usage: Rscript main.R --year <year>", call. = FALSE)
+  }
+  list(year = as.integer(args[i + 1]))
+}
+
+args <- parse_args(commandArgs(trailingOnly = TRUE))
+
+suppressMessages(pkgload::load_all(".", quiet = TRUE))
+
+cfg <- load_config(args$year)
+message("peq run for year ", cfg$year)
+message("  input root: ", cfg$input_root)
+message("  output dir: ", cfg$out_dir)

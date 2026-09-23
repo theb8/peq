@@ -1,0 +1,21 @@
+# Global configuration. Year-specific inputs live in years/<year>/.
+
+# Legacy archive (read-only). Raw data is read in place, never copied.
+input_root: ~/projects/Commercial
+
+# Outputs are written to <output_dir>/<year>/ (git-ignored).
+output_dir: outputs
+
+# Legacy files are Latin-1 with CRLF line endings.
+input_encoding: latin1
+
+constants:
+  # kg_tot = pd_trait * shell_to_muscle when typ_tr = "M"; kg_musc = kg_tot / shell_to_muscle
+  shell_to_muscle: 8.3
+  # Positional distance is kept if within [min, max] x dist_vit,
+  # otherwise dist_vit = vitesse * 1852 / 60 * duree.
+  distance_tolerance:
+    min: 0.75
+    max: 1.25
+  # Confidence interval multiplier.
+  ci_multiplier: 1.96

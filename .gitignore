@@ -1,0 +1,31 @@
+# Run outputs
+outputs/
+
+# renv
+renv/library/
+renv/local/
+renv/staging/
+renv/root/
+renv/sandbox/
+
+# {targets}
+_targets/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# Claude Code sandbox placeholders (device files masking protected paths)
+.bash_profile
+.bashrc
+.gitconfig
+.gitmodules
+.idea
+.mcp.json
+.profile
+.ripgreprc
+.vscode
+.zprofile
+.zshrc
+.claude/

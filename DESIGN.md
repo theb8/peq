@@ -52,7 +52,7 @@ peq/
 - **renv** with committed `renv.lock`; library in `peq/renv/library` (sandbox only allows writes inside peq).
 - Internal package structure (`R/` functions, `DESCRIPTION`, `testthat`).
 - Orchestration: `main.R` for now ({targets} possible later).
-- Packages: `readr::read_fwf` (latin1), `dplyr`, `tidyr`, `lubridate`, `yaml`, `testthat`, `foreign` (legacy .dbf for parity).
+- Packages: `readr::read_fwf` (latin1, converted to plain data.frame on read), base R for table manipulation (`reshape`, `merge`, `aggregate`; no dplyr/tidyr), `lubridate`, `yaml`, `testthat`, `foreign` (legacy .dbf for parity).
   `sf` not needed while outputs are CSV (it would need GDAL/GEOS/PROJ/udunits system libs).
 
 ### Versioning over time

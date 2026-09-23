@@ -8,11 +8,9 @@ Description: R rewrite of the legacy SAS processing of the commercial scallop
 License: Internal use only
 Encoding: UTF-8
 Imports:
-    dplyr,
     foreign,
     lubridate,
     readr,
-    tidyr,
     yaml
 Suggests:
     pkgload,

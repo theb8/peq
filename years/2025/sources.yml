@@ -1,0 +1,51 @@
+# Raw files used for the 2025 run. Paths are relative to input_root (config.yml).
+# sha256 is checked before every run: a mismatch stops the run (file changed since recorded).
+# Legacy SAS paths were s:\Petoncle\Commercial\... (case-insensitive on Windows).
+
+inputs:
+  taille:
+    path: Echantillonnage/2025/petflq25.dat
+    sha256: 97b4ee58e31820f1923bfb0c0a1cd695484b746b452c6ed2905f8be07ed2fc97
+    note: At-sea sampling, individual shell length (taille); header + detail records (steps 1-3; SAS name Petflq25.dat)
+  poids:
+    path: Echantillonnage/2025/petfpq25.dat
+    sha256: bd38731267e6d4e962076430260d5ec9c765ba6d978c057abc92aebdd6e88fd4
+    note: Port sampling, individual muscle weight (poids); header + detail records (step 4)
+
+# Not read by peq, recorded for traceability.
+reference:
+  geo_sas:
+    path: Echantillonnage/GEO_SAS.SUB
+    sha256: a012e3e430931a1f7e76f8a979f2bf69ddb18a03b8052915dc39356377666d96
+    note: SAS geodesic distance (Hradilek, Clarke 1866 ellipsoid, %include in step 1); replaced by sf in R/distance.R, kept to explain legacy tow distances
+  landings:
+    path: Echantillonnage/2025/Répartition_mensuelle_Pétoncle_2025.xlsx
+    sha256: 1520af2f7e3e9616c5d99708d49230004b2f5aad11186e4a750cdafebeb8a997
+    note: Monthly landings by zone, presumed source of the values typed into step 3 (to confirm)
+
+# Legacy outputs used by the parity tests.
+legacy_outputs:
+  trait_dbf:
+    path: Echantillonnage/2025/Peq2025s__u_SE.trait.dbf
+    sha256: fe8f9b57f4197455d06217070e1e1c8eb68265726da7b96141d5957880081eaa
+    note: Step 1, one row per tow (known bug, an = 2022)
+  map_tot:
+    path: Echantillonnage/2025/Peq2025s_m_SE_.tot.out
+    sha256: ec49a9a8a1ee879c76168052349c6c92599e0fb130404d969285de0d1c837694
+    note: Step 1 map export, total
+  map_zon:
+    path: Echantillonnage/2025/Peq2025s_m_u_SE_.zon.out
+    sha256: c6ba9b48cb4e8e1e519adcaa09d3172ed3a9f08992573f1482181e86eed72f08
+    note: Step 1 map export, by zone
+  map_mois:
+    path: Echantillonnage/2025/Peq2025s_m_u_SE_.mois.out
+    sha256: 97e57a33b0aaf1e49465a5505bb67fd041fefbd0b94999d5b2657aa459d2dc9f
+    note: Step 1 map export, by month
+  freq_taille:
+    path: Echantillonnage/2025/Peq2025__t.out
+    sha256: c721488bf108c3778ae8856baa77b06d3b1d4ca4016a6715ecd2e4db1b3b41a0
+    note: Step 3, weighted size frequencies
+  freq_poids:
+    path: Echantillonnage/2025/Freq_poids_2025.out
+    sha256: 338c63fb81f04329981364fbc5a30f274390bb733908e348825aa39ca3266280
+    note: Step 4, muscle weight frequencies

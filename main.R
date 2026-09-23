@@ -17,3 +17,6 @@ cfg <- load_config(args$year)
 message("peq run for year ", cfg$year)
 message("  input root: ", cfg$input_root)
 message("  output dir: ", cfg$out_dir)
+
+files <- check_sources(cfg)
+message("  sources: ", nrow(files), " files checked (sha256 ok)")

@@ -1,7 +1,8 @@
 # peq — design notes
 
-Rewrite in R of the legacy SAS processing of the **commercial scallop (pétoncle) port sampling**
-(`~/projects/Commercial/Echantillonnage`). Status: design agreed, no code written yet.
+Rewrite in R of the legacy SAS processing of the **commercial scallop (pétoncle) sampling**
+(`~/projects/Commercial/Echantillonnage`): **at-sea sampling** (`petflq*.dat`, individual shell length, *taille*)
+and **port sampling** (`petfpq*.dat`, individual muscle weight, *poids*). Status: design agreed, no code written yet.
 This file is the handoff from the design discussion (2026-09-22/23).
 
 ## Principles
@@ -53,7 +54,8 @@ peq/
 - Internal package structure (`R/` functions, `DESCRIPTION`, `testthat`).
 - Orchestration: `main.R` for now ({targets} possible later).
 - Packages: `readr::read_fwf` (latin1, converted to plain data.frame on read), base R for table manipulation (`reshape`, `merge`, `aggregate`; no dplyr/tidyr), `lubridate`, `yaml`, `testthat`, `foreign` (legacy .dbf for parity).
-  `sf` not needed while outputs are CSV (it would need GDAL/GEOS/PROJ/udunits system libs).
+  `sf` for geospatial work (tow distances replace `GEO_SAS.SUB`); needs GDAL/GEOS/PROJ/udunits system libs
+  (`sudo apt install libgdal-dev libgeos-dev libproj-dev libudunits2-dev`), not installed yet.
 
 ### Versioning over time
 - Every row of `layouts/*` and `params/*` has `valid_from`, `valid_to` (years, inclusive; blank = open).
@@ -61,7 +63,8 @@ peq/
 
 ### Layouts
 - Reconstructed from **each year's SAS `input` statements** (simplest source of truth).
-- One file per dataset × record type: `echcom_header.csv`, `echcom_detail.csv`, `poids_header.csv`, `poids_detail.csv`.
+- One file per dataset × record type: `taille_header.csv`, `taille_detail.csv`, `poids_header.csv`, `poids_detail.csv`
+  (dataset names = input names in `sources.yml`: `taille` = at-sea `petflq*.dat`, `poids` = port `petfpq*.dat`).
 - Columns: `valid_from, valid_to, field, start, end, type, decimals`.
 - Files have two record types: `v1 = 1` in column 1 = header (tow/sample), otherwise detail (size classes / weights).
 
@@ -115,7 +118,10 @@ peq/
 | 3 | `3-Peq2025__t.sas` (1709 l.) | `petflq25.dat` | header checks, corrections, `z_journ` by quad, size frequencies weighted by monthly landings | sizefreq, landings, pooling |
 | 4 | `4-Peq2025__p.SAS` (806 l.) | `petfpq25.dat` | muscle weight frequencies, quad fixes per boat, port/zone tables | weightfreq |
 
-Shared lookup: `Commercial/Echantillonnage/GEO_SAS.SUB` (geodesic distance routine `hradilek`, not yet read → port in `distance.R`).
+Shared lookup: `Commercial/Echantillonnage/GEO_SAS.SUB`: one routine, `HRADILEK`, geodesic distance (km) and azimuths between
+two points on the Clarke 1866 ellipsoid (a = 6378.2064, b = 6356.5838 km). Step 1 uses it only for the tow distance
+(start → end position). **Not ported**: replaced by `sf::st_distance()` in `distance.R`. Expect small differences vs legacy
+(ellipsoid/method), mainly relevant for tows near the 0.75/1.25 tolerance bounds → handle in the parity test.
 
 ### 2025 `petflq25.dat` header layout (from step 1 `input`; `lrecl=170` in step 1, `168` in steps 2–3)
 ```
@@ -140,7 +146,7 @@ Note: `.2`/`.1` = implied decimals in SAS.
 2. `years/2025/sources.yml` (paths relative to input root + sha256).
 3. Layouts for 2025 + `read.R`; check record counts.
 4. Engines with unit tests: `corrections.R`, `rules.R`.
-5. Step 1 content: 2025 zone/gisement rules as CSV, 2025 corrections, `distance.R` (port `GEO_SAS.SUB`), `estimate.R`.
+5. Step 1 content: 2025 zone/gisement rules as CSV, 2025 corrections, `distance.R` (`sf`, replaces `GEO_SAS.SUB`), `estimate.R`.
 6. Parity test vs `Peq2025s__u_SE.trait.dbf` and `Peq2025s_m_*.out` (known diff: `an`).
 7. Then steps 2 → 3 → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
 

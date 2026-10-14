@@ -2,11 +2,8 @@
 outputs/
 
 # renv
-renv/library/
-renv/local/
-renv/staging/
+# renv/.gitignore covers library, staging, etc.; root is set by .Renviron.example
 renv/root/
-renv/sandbox/
 
 # {targets}
 _targets/
@@ -32,5 +29,4 @@ _targets/
 .claude/
 
 # Local, not part of the project
-peq.Rproj
 claude_context/

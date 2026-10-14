@@ -154,6 +154,8 @@ gives district 4 / 28 for the same boats → col 29 may be a separate code (to c
 de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS.
 
 ## Known legacy bugs / oddities found so far
+- `1-Peq2025_u_se.sas` `if nbpc=137520 then vitesse=3;` overwrites all 6 tows of that boat (five recorded at 2.3 kn) to
+  fill the one missing speed (tow 29). peq fills only tow 29, with 2.3 → accepted parity difference (distance, CPUE).
 - `1-Peq2025_u_se.sas` reads `pds_deb`/`typ_deb` one column off (145-150/151 instead of 145-151/152); unused in step 1.
 - `1-Peq2025_u_se.sas` line ~920 hard-codes `an=2022` → 2025 `Peq2025s__u_SE.trait.dbf` labels rows as 2022.
 - Program headers still say `Peq2022…` (copied forward each year).

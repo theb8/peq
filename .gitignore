@@ -12,6 +12,7 @@ renv/sandbox/
 _targets/
 
 # R
+.Renviron
 .Rhistory
 .RData
 .Rproj.user/

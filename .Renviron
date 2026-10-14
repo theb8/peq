@@ -1,8 +1,0 @@
-# Keep renv's root (source downloads, metadata) inside the project:
-# the Claude Code sandbox only allows writes under peq/.
-RENV_PATHS_ROOT=renv/root
-RENV_PATHS_LIBRARY=renv/library
-RENV_PATHS_SANDBOX=renv/sandbox
-
-# Explicit time zone: avoids R querying timedatectl (blocked in the sandbox).
-TZ=America/Toronto

@@ -1,6 +1,7 @@
 # Global configuration. Year-specific inputs live in years/<year>/.
 
 # Legacy archive (read-only). Raw data is read in place, never copied.
+# Default location; override per machine with PEQ_INPUT_ROOT (see .Renviron.example).
 input_root: ~/projects/Commercial
 
 # Outputs are written to <output_dir>/<year>/ (git-ignored).

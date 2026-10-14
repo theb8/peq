@@ -1,6 +1,12 @@
-# Optional. Copy to .Renviron (git-ignored) only if R cannot write outside
-# this folder, e.g. in the Claude Code sandbox. Note: a project .Renviron
-# replaces ~/.Renviron for R sessions started here.
+# Copy to .Renviron (git-ignored) and keep the lines you need.
+# Note: a project .Renviron replaces ~/.Renviron for R sessions started here;
+# alternatively, put these lines in ~/.Renviron.
+
+# Legacy archive folder (contains Echantillonnage/). Overrides input_root in
+# config.yml; leave unset if the archive is at ~/projects/Commercial.
+PEQ_INPUT_ROOT=~/projects/Commercial
+
+# --- Only if R cannot write outside this folder (e.g. Claude Code sandbox) ---
 
 # Keep renv's root (source downloads, metadata) and library inside the project,
 # with no package cache.

@@ -1,0 +1,8 @@
+dataset,nbpc,no_ech,trait,field,old_value,new_value,n_expected,reason,author
+taille,137520,,29,vitesse,,2.3,1,"Speed not recorded; boat's recorded speed on its other 2025 tows (legacy step 1 set 3 on all 6 tows)",theb8
+poids,176640,,,quad,,GD77,2,"Quad not recorded; legacy step 4 assignment (zone 15)",theb8
+poids,102684,,,quad,,HD51,1,"Quad not recorded; legacy step 4 assignment (zone 20A, source of the quad unknown)",theb8
+poids,137520,,,quad,,HD50,1,"Quad not recorded; legacy step 4 assignment (zone 20A, source of the quad unknown)",theb8
+poids,176430,,,quad,,HD50,1,"Quad not recorded; legacy step 4 assignment (zone 20A, source of the quad unknown)",theb8
+poids,176574,,,quad,,HD50,1,"Quad not recorded; legacy step 4 assignment (zone 20A, source of the quad unknown)",theb8
+poids,176847,,,quad,,HD51,1,"Quad not recorded; legacy step 4 assignment (zone 20A, source of the quad unknown)",theb8

@@ -26,3 +26,16 @@ for (dataset in names(raw)) {
   message("  ", dataset, ": ", nrow(raw[[dataset]]$header), " headers, ",
           nrow(raw[[dataset]]$detail), " details")
 }
+
+corrections <- read_corrections(cfg)
+dir.create(cfg$out_dir, recursive = TRUE, showWarnings = FALSE)
+logs <- list()
+for (dataset in names(raw)) {
+  corrected <- apply_corrections(raw[[dataset]]$header, corrections, dataset)
+  raw[[dataset]]$header <- corrected$data
+  logs[[dataset]] <- corrected$log
+}
+log <- do.call(rbind, logs)
+utils::write.csv(if (is.null(log)) data.frame() else log,
+                 file.path(cfg$out_dir, "corrections_applied.csv"), row.names = FALSE, na = "")
+message("  corrections: ", nrow(corrections), " rows, ", NROW(log), " records corrected")

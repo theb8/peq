@@ -10,7 +10,9 @@ This file is the handoff from the design discussion (2026-09-22/23).
 - `~/projects/Commercial` is the **read-only legacy archive**: raw data stays there, never copied or modified.
 - Everything else lives in `~/projects/peq` under git: code, config, layouts, parameters,
   per-year human-authored data (landings, pooling, corrections) and outputs (outputs are git-ignored).
-- **The year is a parameter, never an edit.** `Rscript main.R --year 2025`. No year-specific code.
+- **The year is a parameter, never an edit.** Set `year <- 2025` at the top of `main.R`, run it in RStudio (Source,
+  or section by section). No year-specific code. `main.R` is written for non-programmers: numbered sections, one
+  function call per step, plain comments; logic lives in `R/`.
 - Must be able to **rebuild older years**: anything that changed over time carries `valid_from`/`valid_to`
   instead of being copied per year.
 - Every run writes a **manifest** (input checksums, git commit, config used).
@@ -22,7 +24,7 @@ This file is the handoff from the design discussion (2026-09-22/23).
 
 ```
 peq/
-├── main.R                    # Rscript main.R --year 2025
+├── main.R                    # run in RStudio: set year, Source
 ├── DESCRIPTION               # internal package: deps + devtools::load_all()
 ├── renv.lock                 # renv; packages install into peq/renv/library
 ├── config.yml                # input root (~/projects/Commercial), output dir, global constants

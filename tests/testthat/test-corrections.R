@@ -106,3 +106,18 @@ test_that("read_corrections reads blanks as NA and checks n_expected", {
              file.path(cfg$year_dir, "corrections.csv"))
   expect_error(read_corrections(cfg), "n_expected must be a positive integer \\(row\\(s\\) 2\\)")
 })
+
+test_that("correct_all corrects the headers of each dataset and combines the logs", {
+  raw <- list(taille = list(header = header, detail = data.frame()),
+              poids = list(header = header[, c("line", "nbpc", "no_ech", "quad")],
+                           detail = data.frame()))
+  corrections <- rbind(corr(nbpc = "137520", trait = "2", field = "vitesse", new_value = "2.3"),
+                       corr(dataset = "poids", nbpc = "137520", field = "quad",
+                            new_value = "HD50", n_expected = 2L))
+
+  out <- suppressMessages(correct_all(raw, corrections))
+  expect_equal(out$raw$taille$header$vitesse[2], 2.3)
+  expect_equal(out$raw$poids$header$quad[1:2], c("HD50", "HD50"))
+  expect_equal(nrow(out$log), 3)
+  expect_true(all(is.na(out$log$trait[out$log$dataset == "poids"])))
+})

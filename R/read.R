@@ -113,3 +113,18 @@ read_raw <- function(cfg, dataset) {
 
   list(header = header, detail = detail)
 }
+
+#' Read both raw sampling files of a year
+#'
+#' Returns a list with `taille` (at-sea sampling) and `poids` (port sampling),
+#' each as returned by [read_raw()], and prints the record counts.
+#'
+#' @param cfg Configuration from [load_config()].
+read_all_raw <- function(cfg) {
+  raw <- list(taille = read_raw(cfg, "taille"), poids = read_raw(cfg, "poids"))
+  for (dataset in names(raw)) {
+    message(dataset, ": ", nrow(raw[[dataset]]$header), " headers, ",
+            nrow(raw[[dataset]]$detail), " details")
+  }
+  raw
+}

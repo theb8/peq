@@ -1,41 +1,52 @@
-#!/usr/bin/env Rscript
-# Usage: Rscript main.R --year 2025
+# =============================================================================
+#  peq - Commercial scallop sampling (at-sea and port), processing of one year
+# =============================================================================
+#
+#  How to run in RStudio
+#    1. Open the project: File > Open Project... > peq.Rproj
+#    2. Open this file (main.R) and set the year in section 1.
+#    3. Click "Source" (top right of this panel) to run everything,
+#       or run one section at a time: put the cursor in it and press Ctrl+Enter.
+#
+#  Results are written to the folder outputs/<year>/.
+#  If something is wrong in the data, the script stops with a message that
+#  says what and where (file, line); nothing is changed silently.
+#
+# =============================================================================
 
-parse_args <- function(args) {
-  i <- match("--year", args)
-  if (is.na(i) || i == length(args)) {
-    stop("Usage: Rscript main.R --year <year>", call. = FALSE)
-  }
-  list(year = as.integer(args[i + 1]))
-}
 
-args <- parse_args(commandArgs(trailingOnly = TRUE))
+# ---- 1. Settings ------------------------------------------------------------
 
-suppressMessages(pkgload::load_all(".", quiet = TRUE))
+year <- 2025
 
-cfg <- load_config(args$year)
-message("peq run for year ", cfg$year)
-message("  input root: ", cfg$input_root)
-message("  output dir: ", cfg$out_dir)
 
-files <- check_sources(cfg)
-message("  sources: ", nrow(files), " files checked (sha256 ok)")
+# ---- 2. Load the peq functions ----------------------------------------------
+# Loads the functions from the R/ folder. Nothing to change here.
 
-raw <- list(taille = read_raw(cfg, "taille"), poids = read_raw(cfg, "poids"))
-for (dataset in names(raw)) {
-  message("  ", dataset, ": ", nrow(raw[[dataset]]$header), " headers, ",
-          nrow(raw[[dataset]]$detail), " details")
-}
+pkgload::load_all(".", quiet = TRUE)
+
+
+# ---- 3. Configuration and check of the raw files ----------------------------
+# Finds the raw files of the year (years/<year>/sources.yml) and checks they
+# have not changed since they were recorded.
+
+cfg <- load_config(year)
+sources <- check_sources(cfg)
+
+
+# ---- 4. Read the raw files --------------------------------------------------
+# raw$taille = at-sea sampling (lengths), raw$poids = port sampling (weights),
+# each with $header (one row per sample/tow) and $detail (frequencies).
+# To look at a table: View(raw$taille$header)
+
+raw <- read_all_raw(cfg)
+
+
+# ---- 5. Corrections ---------------------------------------------------------
+# Applies years/<year>/corrections.csv. The list of corrections applied is
+# saved in outputs/<year>/corrections_applied.csv.
 
 corrections <- read_corrections(cfg)
-dir.create(cfg$out_dir, recursive = TRUE, showWarnings = FALSE)
-logs <- list()
-for (dataset in names(raw)) {
-  corrected <- apply_corrections(raw[[dataset]]$header, corrections, dataset)
-  raw[[dataset]]$header <- corrected$data
-  logs[[dataset]] <- corrected$log
-}
-log <- do.call(rbind, logs)
-utils::write.csv(if (is.null(log)) data.frame() else log,
-                 file.path(cfg$out_dir, "corrections_applied.csv"), row.names = FALSE, na = "")
-message("  corrections: ", nrow(corrections), " rows, ", NROW(log), " records corrected")
+corrected <- correct_all(raw, corrections)
+raw <- corrected$raw
+write_output(corrected$log, cfg, "corrections_applied.csv")

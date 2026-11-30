@@ -141,3 +141,22 @@ apply_corrections <- function(data, corrections, dataset) {
 
   list(data = data, log = if (length(log) > 0) do.call(rbind, log) else NULL)
 }
+
+#' Apply the corrections to the header records of every dataset
+#'
+#' Returns a list with the corrected `raw` data and `log`, the corrections
+#' applied (one row per corrected record), and prints how many were applied.
+#'
+#' @param raw Raw data from [read_all_raw()].
+#' @param corrections Corrections from [read_corrections()].
+correct_all <- function(raw, corrections) {
+  logs <- list()
+  for (dataset in names(raw)) {
+    corrected <- apply_corrections(raw[[dataset]]$header, corrections, dataset)
+    raw[[dataset]]$header <- corrected$data
+    logs[[dataset]] <- corrected$log
+  }
+  log <- do.call(rbind, logs)
+  message("corrections: ", nrow(corrections), " rows, ", NROW(log), " records corrected")
+  list(raw = raw, log = log)
+}

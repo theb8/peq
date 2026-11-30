@@ -1,0 +1,47 @@
+field,name,label,unit
+header_id,id_entete,Numéro séquentiel de l'en-tête dans le fichier brut (ajouté par peq),
+line,ligne,Numéro de ligne dans le fichier brut (ajouté par peq),
+v1,type_enregistrement,Type de ligne (1 = en-tête; 2 = fréquence),
+nbpc,nbpc,Code de bateau,
+district,district,District de débarquement,
+jour,jour,Jour d'échantillonnage,
+mois,mois,Mois d'échantillonnage,
+an,annee,Année d'échantillonnage (2 chiffres dans le fichier),
+date,date,Date d'échantillonnage (jj/mm/aa),
+zone,zone,Zone de pêche,
+quad,fond,Fond de pêche,
+frac_ech,frac_ech,Fraction échantillonnée,
+nb_trait,nb_traits,Nombre total de traits,
+la_deg_m,lat_deb_deg,Latitude début - degrés,degré
+la_min_m,lat_deb_min,Latitude début - minutes,minute
+lo_deg_m,lon_deb_deg,Longitude début - degrés (ouest),degré
+lo_min_m,lon_deb_min,Longitude début - minutes,minute
+la_deg_r,lat_fin_deg,Latitude finale - degrés,degré
+la_min_r,lat_fin_min,Latitude finale - minutes,minute
+lo_deg_r,lon_fin_deg,Longitude finale - degrés (ouest),degré
+lo_min_r,lon_fin_min,Longitude finale - minutes,minute
+duree,duree,Durée du trait,minute (présumé)
+comment,comment,Commentaires,
+esp,code_esp,Code de l'espèce (1 = pétoncle géant; 2 = pétoncle d'Islande),
+no_ech,no_drp,No échantillonnage DRP,
+larg_m,larg_engin,Largeur de l'engin,m
+pds_deb,pds_debarque,Poids total débarqué,kg (éch. en mer); non précisé (éch. au quai)
+typ_deb,type_pds_debarque,Type de poids débarqué (C = coquille; M = muscle),
+trait,no_trait,Numéro de trait,
+pd_trait,pds_cap,Poids de capture du trait,kg
+typ_tr,type_pds_cap,Type de poids de capture (C = coquille; M = muscle),
+prof,prof,Profondeur,non précisé
+vitesse,vitesse,Vitesse,noeud
+taille,taille,Classe de taille,mm
+nb_vif,nb_vivants,Nombre de pétoncles vivants,
+nb_mort,nb_morts,Nombre de pétoncles morts,
+port,port,Localité de débarquement,
+engin,engin,Engin,
+nb_cat,nb_cat,Nombre de catégories,
+cat_ech,cat_ech,Catégorie échantillonnée,
+pds_cat,pds_cat,Poids de la catégorie,non précisé
+typ_cat,type_pds_cat,Type de poids de la catégorie (C = coquille; M = muscle),
+pds_ech,pds_ech,Poids échantillonné,non précisé
+typ_ech,type_ech,Type de mesure (P = poids; T = taille),
+poids,pds,Classe de poids du muscle,non précisé
+nb,nb_indiv,Nombre d'individus,

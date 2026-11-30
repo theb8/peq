@@ -34,7 +34,8 @@ peq/
 │   ├── zone_rules.csv
 │   ├── zone_journ_rules.csv
 │   ├── length_weight.csv
-│   └── code_lists.csv
+│   ├── code_lists.csv
+│   └── field_names.csv      # SAS field name → descriptive name, French label, unit
 ├── years/<year>/             # only what is truly specific to one year
 │   ├── sources.yml           # which raw files under Commercial/ + sha256 checksums
 │   ├── landings.csv
@@ -77,6 +78,12 @@ peq/
 - Reading: base `readLines(encoding = "latin1")` + `substring()` (Latin-1 = 1 byte/char, so SAS columns = character
   positions). Details belong to the preceding header (`header_id`), as with SAS `retain`.
 - Files have two record types: `v1 = 1` in column 1 = header (tow/sample), otherwise detail (size classes / weights).
+
+### Field names
+- Code uses the **SAS field names** (`quad`, `no_ech`, `esp`…): parity with legacy outputs stays direct.
+- `params/field_names.csv` translates each to a **descriptive name** (`fond`, `no_drp`, `code_esp`…, from the
+  earlier WIP dictionaries), a French label and a unit; `translate_names()` renames a table for team-facing outputs.
+  A test requires every layout field to be in it. Not versioned (a field's meaning does not change over time).
 
 ### Glossary (legacy field names)
 `pds`/`pd` = poids (weight), `esp` = espèce (1 = pétoncle géant, 2 = pétoncle d'Islande), `typ` = type,

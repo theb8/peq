@@ -1,0 +1,13 @@
+valid_from,valid_to,field,code,label
+,,v1,1,en-tête
+,,v1,2,fréquence
+,,esp,1,pétoncle géant
+,,esp,2,pétoncle d'Islande
+,,typ_deb,C,coquille
+,,typ_deb,M,muscle
+,,typ_tr,C,coquille
+,,typ_tr,M,muscle
+,,typ_cat,C,coquille
+,,typ_cat,M,muscle
+,,typ_ech,P,poids
+,,typ_ech,T,taille

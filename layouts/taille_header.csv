@@ -1,6 +1,7 @@
 valid_from,valid_to,field,start,end,type,decimals,sas_read,note
 2025,,v1,1,1,integer,0,TRUE,type de ligne (1 = header)
 2025,,nbpc,2,7,integer,0,TRUE,code de bateau
+2025,,date,8,15,character,0,FALSE,date echantillonnage (jj/mm/aa); same columns as jour/mois/an
 2025,,jour,8,9,integer,0,TRUE,date echantillonnage (jj/mm/aa)
 2025,,mois,11,12,integer,0,TRUE,
 2025,,an,14,15,integer,0,TRUE,2-digit year

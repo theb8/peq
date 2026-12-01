@@ -86,15 +86,38 @@ parse_fields <- function(lines, layout, line_no = seq_along(lines)) {
 #' @param cfg Configuration from [load_config()].
 #' @param dataset Input name in sources.yml ("taille" or "poids").
 read_raw <- function(cfg, dataset) {
-  path <- source_path(cfg, dataset)
-  con <- file(path, encoding = cfg$input_encoding)
+  read_raw_file(source_path(cfg, dataset), dataset, cfg$year, cfg$root, cfg$input_encoding)
+}
+
+#' Read the non-blank lines of a raw file
+#'
+#' Returns a list with `lines` and `line_no` (line numbers in the file).
+#'
+#' @param path Raw file.
+#' @param encoding File encoding.
+read_lines <- function(path, encoding = "latin1") {
+  con <- file(path, encoding = encoding)
   lines <- readLines(con, warn = FALSE)
   close(con)
 
-  line_no <- seq_along(lines)
   keep <- lines != ""
-  lines <- lines[keep]
-  line_no <- line_no[keep]
+  list(lines = lines[keep], line_no = seq_along(lines)[keep])
+}
+
+#' Read any raw sampling file with the layouts valid in a year
+#'
+#' Same as [read_raw()] for a file given by its path, e.g. to try the layouts
+#' of one year on the file of another year.
+#'
+#' @param path Raw file.
+#' @param dataset Layout name ("taille" or "poids").
+#' @param year Year whose layouts are used.
+#' @param root Project root.
+#' @param encoding File encoding.
+read_raw_file <- function(path, dataset, year, root = ".", encoding = "latin1") {
+  x <- read_lines(path, encoding)
+  lines <- x$lines
+  line_no <- x$line_no
 
   is_header <- substr(lines, 1, 1) == "1"
   if (!is_header[1]) {
@@ -103,11 +126,11 @@ read_raw <- function(cfg, dataset) {
   }
   header_id <- cumsum(is_header)
 
-  header <- parse_fields(lines[is_header], read_layout(dataset, "header", cfg$year, cfg$root),
+  header <- parse_fields(lines[is_header], read_layout(dataset, "header", year, root),
                          line_no[is_header])
   header <- cbind(header_id = header_id[is_header], header)
 
-  detail <- parse_fields(lines[!is_header], read_layout(dataset, "detail", cfg$year, cfg$root),
+  detail <- parse_fields(lines[!is_header], read_layout(dataset, "detail", year, root),
                          line_no[!is_header])
   detail <- cbind(header_id = header_id[!is_header], detail)
 

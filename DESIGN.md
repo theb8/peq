@@ -91,6 +91,20 @@ peq/
 `nbpc` = boat code, `typ_deb`/`typ_tr`/`typ_cat`: C = coquille (shell), M = muscle; `typ_ech`: P = poids, T = taille.
 Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1); duree presumably minutes (not in spec).
 
+### Checking a layout on a raw file (`check_layout()`)
+- `check_layout(path, dataset, year)` reads any raw file with the layouts valid in `year` and lists every problem:
+  record type not 1/2, first line not a header, text in columns no field covers, invalid values, codes missing from
+  `params/code_lists.csv`, detail `no_ech`/`esp`/`date` differing from the header. Its `summary` (missing values,
+  range or top values per field) is for judging plausibility: "0 problems" means every character is covered and
+  parses, not that the field meanings are right.
+- Workflow for an older year: start from the 2025 layouts (+ the earlier WIP YAML dictionaries in
+  `claude_context/old_wip_peq/config/` as hypotheses), run `check_layout()`, confirm changes with that year's SAS
+  `input` statements, add `valid_from`/`valid_to` rows.
+- First results with the 2025 layouts (`Echantillonnage/data/raw/`): 2002 and 1996 → 0 problems, `vitesse` empty
+  (speed absent before 2003, even in 1996 whose lines are 168 long); 1985 → 0 problems, `larg_m`/`pds_deb`/`pd_trait`/
+  `vitesse` empty; 1990 → 3 free-text lines at the top (file merge note), a letter (E/B) in header col 76 (not in the
+  spec), 35 details dated one day off their header, `larg_m`/`pds_deb`/`vitesse` empty.
+
 ### Rules (zone, zone_journ, gisement, …)
 - **Structured columns only**, no R expressions in CSVs.
 - Proposed columns: `valid_from, valid_to, order, zone, quad, lat_min, lat_max, lon_min, lon_max, result, note`.

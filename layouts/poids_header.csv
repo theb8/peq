@@ -4,6 +4,7 @@ valid_from,valid_to,field,start,end,type,decimals,sas_read,note
 2025,,district,8,10,integer,0,TRUE,district de debarquement
 2025,,pds_deb,12,17,double,0,TRUE,poids debarque (unit not in spec)
 2025,,typ_deb,18,18,character,0,FALSE,type de poids debarque (C = coquille; M = muscle)
+2025,,date,20,27,character,0,FALSE,date echantillonnage (jj/mm/aa); same columns as jour/mois/an
 2025,,jour,20,21,integer,0,TRUE,date echantillonnage (spec 20-27 jj/mm/aa)
 2025,,mois,23,24,integer,0,TRUE,
 2025,,an,26,27,integer,0,TRUE,2-digit year

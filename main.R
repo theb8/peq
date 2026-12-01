@@ -28,7 +28,12 @@ pkgload::load_all(".", quiet = TRUE)
 
 # ---- 3. Configuration and check of the raw files ----------------------------
 # Finds the raw files of the year (years/<year>/sources.yml) and checks they
-# have not changed since they were recorded.
+# have not changed since they were recorded. The data folder is set by
+# PEQ_INPUT_ROOT in .Renviron (see .Renviron.example).
+# If an input file has changed, the script stops and says which one. If the
+# change is expected (e.g. data corrected at the source), record it with
+#   accept_source(cfg, "taille", reason = "why it changed")
+# and commit years/<year>/sources.yml.
 
 cfg <- load_config(year)
 sources <- check_sources(cfg)

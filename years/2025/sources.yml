@@ -1,51 +1,73 @@
-# Raw files used for the 2025 run. Paths are relative to input_root (config.yml).
-# sha256 is checked before every run: a mismatch stops the run (file changed since recorded).
-# Legacy SAS paths were s:\Petoncle\Commercial\... (case-insensitive on Windows).
+# Raw files used for this year. Paths are relative to the data folder (input_root in
+# config.yml, or PEQ_INPUT_ROOT); letter case in names is ignored.
+# Checked before every run (check_sources): sha256 of the bytes, size, and for text files
+# sha256_text (content without line endings, so a CRLF/LF change is not a data change).
+# A changed input stops the run; record a reviewed change with accept_source().
+# Written by write_sources(): edit with care, comments other than this header are lost.
 
 inputs:
   taille:
     path: Echantillonnage/2025/petflq25.dat
     sha256: 97b4ee58e31820f1923bfb0c0a1cd695484b746b452c6ed2905f8be07ed2fc97
-    note: At-sea sampling, individual shell length (taille); header + detail records (steps 1-3; SAS name Petflq25.dat)
+    sha256_text: 4f623af884a8f60c62aee7c5964c8bc2b3fa418ede9222d8d6520c04b4bb4912
+    size: 40218
+    note: At-sea sampling, individual shell length (taille); header + detail records
+      (steps 1-3; SAS name Petflq25.dat)
   poids:
     path: Echantillonnage/2025/petfpq25.dat
     sha256: bd38731267e6d4e962076430260d5ec9c765ba6d978c057abc92aebdd6e88fd4
-    note: Port sampling, individual muscle weight (poids); header + detail records (step 4)
-
-# Not read by peq, recorded for traceability.
+    sha256_text: 4ef74a587baf668902064fc10ee81f7d8e997881a34ddf708d510b5efbe079dd
+    size: 6633
+    note: Port sampling, individual muscle weight (poids); header + detail records
+      (step 4)
 reference:
   geo_sas:
     path: Echantillonnage/GEO_SAS.SUB
     sha256: a012e3e430931a1f7e76f8a979f2bf69ddb18a03b8052915dc39356377666d96
-    note: SAS geodesic distance (Hradilek, Clarke 1866 ellipsoid, %include in step 1); replaced by sf in R/distance.R, kept to explain legacy tow distances
+    sha256_text: 367aa8b3e03b335a8bd0d2202bdb713ba8115ce57c89472d9f7d9101d51527b7
+    size: 17188
+    note: SAS geodesic distance (Hradilek, Clarke 1866 ellipsoid, %include in step
+      1); replaced by sf in R/distance.R, kept to explain legacy tow distances
   landings:
     path: Echantillonnage/2025/Répartition_mensuelle_Pétoncle_2025.xlsx
     sha256: 1520af2f7e3e9616c5d99708d49230004b2f5aad11186e4a750cdafebeb8a997
-    note: Monthly landings by zone, presumed source of the values typed into step 3 (to confirm)
-
-# Legacy outputs used by the parity tests.
+    size: 18427
+    note: Monthly landings by zone, presumed source of the values typed into step
+      3 (to confirm)
 legacy_outputs:
   trait_dbf:
     path: Echantillonnage/2025/Peq2025s__u_SE.trait.dbf
     sha256: fe8f9b57f4197455d06217070e1e1c8eb68265726da7b96141d5957880081eaa
+    size: 7459
     note: Step 1, one row per tow (known bug, an = 2022)
   map_tot:
     path: Echantillonnage/2025/Peq2025s_m_SE_.tot.out
     sha256: ec49a9a8a1ee879c76168052349c6c92599e0fb130404d969285de0d1c837694
+    sha256_text: b804063ab120fab86b2f32fc59a6382e2a5a43ed2c346bffcaa9160aab35702b
+    size: 321
     note: Step 1 map export, total
   map_zon:
     path: Echantillonnage/2025/Peq2025s_m_u_SE_.zon.out
     sha256: c6ba9b48cb4e8e1e519adcaa09d3172ed3a9f08992573f1482181e86eed72f08
+    sha256_text: fd0eefad7f8e24485fcdfffa004270110e6664d8dde8f514e314fd7fd794006e
+    size: 88
     note: Step 1 map export, by zone
   map_mois:
     path: Echantillonnage/2025/Peq2025s_m_u_SE_.mois.out
     sha256: 97e57a33b0aaf1e49465a5505bb67fd041fefbd0b94999d5b2657aa459d2dc9f
+    sha256_text: 50cc22605c315e44bbb5e8c12220628a1997b781fe145021ecc080e8a0e967fd
+    size: 355
     note: Step 1 map export, by month
   freq_taille:
     path: Echantillonnage/2025/Peq2025__t.out
     sha256: c721488bf108c3778ae8856baa77b06d3b1d4ca4016a6715ecd2e4db1b3b41a0
+    sha256_text: 0b3de595a58e8aa3b06bd1e334effd78463cc3bace5ed2a843b40ce2b7cca4f8
+    size: 26544
     note: Step 3, weighted size frequencies
   freq_poids:
     path: Echantillonnage/2025/Freq_poids_2025.out
     sha256: 338c63fb81f04329981364fbc5a30f274390bb733908e348825aa39ca3266280
+    sha256_text: d24eb04110fedb7c06670d32f5bd284f7e5fe13abbccebc008ea0641e47e01b2
+    size: 2754
     note: Step 4, muscle weight frequencies
+

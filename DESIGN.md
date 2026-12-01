@@ -15,6 +15,12 @@ This file is the handoff from the design discussion (2026-09-22/23).
   function call per step, plain comments; logic lives in `R/`.
 - Must be able to **rebuild older years**: anything that changed over time carries `valid_from`/`valid_to`
   instead of being copied per year.
+- **Source files are fingerprinted** in `years/<year>/sources.yml` (`check_sources()`, `R/sources.R`): sha256 of the
+  bytes, size, and for text files `sha256_text` (content without CR bytes). Status per file: ok / ok, line endings
+  differ / changed / missing; letter case in names is ignored (Windows ↔ Linux, data migrations). A changed or
+  missing **input** stops the run; reference files and legacy outputs only warn. A reviewed change is recorded with
+  `accept_source(cfg, name, reason)`, which appends it to the entry's `changes` (date, previous sha256, reason,
+  author, data folder) → history in git. The data folder is `PEQ_INPUT_ROOT` (per machine) or `input_root`.
 - Every run writes a **manifest** (input checksums, git commit, config used).
 - Outputs: plain **CSV** for now.
 - Scope for now: **Echantillonnage only**. Ziff (logbooks) is out of scope (its recent raw data lives

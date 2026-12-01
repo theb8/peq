@@ -1,0 +1,27 @@
+valid_from,valid_to,order,quad,lat_deb_gt,lat_deb_le,lat_deb_lt,lon_deb_gt,lon_deb_ge,lon_deb_lt,result,result_field,note
+2025,,10,HC47 HC48 HD47 HD48,,,,,,,Ouest,,Fond de l'Ouest (SAS: modif HD49 mars 2012)
+2025,,11,HC49 HD49,,,,,,-61.9333,Ouest,,Fond de l'Ouest
+2025,,20,HB52 HB53 HC51 HC52 HC53 HD52 HD53,,,,,,,Est,,Fond de l'Est
+2025,,21,HD51,,,,-61.532,,,Est,,Fond de l'Est
+2025,,22,HC50,47.267,,,,,,Est,,Fond de l'Est
+2025,,30,HC50,47.194,,,,,,Haubert,,Petit gisement au sud de la plage du Havre-Aubert
+2025,,31,HC49,,,,,-61.915,,Haubert,,Petit gisement au sud de la plage du Havre-Aubert
+2025,,40,HD51,,,,,,,Dix-milles,,Fond du Dix-Milles
+2025,,41,HD50,,47.13,,-61.78,,,Dix-milles,,Fond du Dix-Milles
+2025,,42,HD50,,47.1375,,-61.7452,,,Dix-milles,,Fond du Dix-Milles
+2025,,50,HC50 HD50,,,,,,,Chaine-Pas,,Fond de la Chaîne-de-la-Passe
+2025,,51,HD49,47.1,,,,-61.9333,,Chaine-Pas,,Fond de la Chaîne-de-la-Passe
+2025,,60,GZ51 GZ52,,,,,,,Ile Brion,,Fond de l'île Brion
+2025,,70,GX22 GX23,,,,,,,Migasha,,Gaspésie: Miguasha (SAS: nouveau en 2011)
+2025,,71,GX27 GY27 GY28,,,,,,,Bonaventure,,Gaspésie (SAS: 2011)
+2025,,72,GV33 GW33,,,,,,,Chandler,,Gaspésie (SAS: 2011)
+2025,,73,GW32,,,,-64.7167,,,Chandler,,Gaspésie (SAS: 2011)
+2025,,74,GW32 GW31,,,,,,,PteMaquereau,,"Gaspésie: Port-Daniel, Pointe-Maquereau, ouest de Newport (SAS: 2011)"
+2025,,75,GU35,,,,,,,Malbaie,,Gaspésie (SAS: 2011)
+2025,,76,GT35,,,48.725,,,,Prevel,,Gaspésie (SAS: ajouté en 2013)
+2025,,77,GT34,,,48.815,,,,Baie de Gaspe,,Gaspésie (SAS: ajouté en 2013)
+2025,,78,GT35,,,48.815,,,-64.315,Baie de Gaspe,,Gaspésie (SAS: ajouté en 2013)
+2025,,79,GT34 GT35,,,,,,,Forillon,,Gaspésie (SAS: ajouté en 2013)
+2025,,80,GX04,,,,,,,Ile Rouge,,(SAS: ajouté en 2022)
+2025,,81,GL37,,,,,,,D,,16E (SAS: ajouté en 2024)
+2025,,99,,,,,,,,,quad,otherwise the gisement is the quad

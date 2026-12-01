@@ -55,3 +55,18 @@ corrections <- read_corrections(cfg)
 corrected <- correct_all(raw, corrections)
 raw <- corrected$raw
 write_output(corrected$log, cfg, "corrections_applied.csv")
+
+
+# ---- 6. Prepare the at-sea sampling tows ------------------------------------
+# One row per tow: adds the 4-digit year, the date and the positions in decimal
+# degrees (lat_deb, lon_deb, lat_fin, lon_fin; longitudes negative = west).
+
+tows <- prep_taille_header(raw$taille$header)
+
+
+# ---- 7. Zones and gisements -------------------------------------------------
+# Applies the rules of params/zone_rules.csv and params/gisement_rules.csv.
+# The column zone_rule (gisement_rule) gives the rule that was used for each tow.
+
+tows <- add_rule_column(tows, cfg, "zone")
+tows <- add_rule_column(tows, cfg, "gisement")

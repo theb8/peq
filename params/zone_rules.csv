@@ -1,0 +1,8 @@
+valid_from,valid_to,order,zone,quad,result,result_field,note
+2025,,10,16A,GX03 GX04,16A1,,step 1
+2025,,11,16A,,16A2,,step 1
+2025,,20,17A,GX03 GX04,17A1,,step 1
+2025,,21,17A,,17A2,,step 1
+2025,,30,18B,,18B1,,step 1 (SAS comment: 2011)
+2025,,40,(blank),,****,,step 1: missing zone
+2025,,99,,,,zone,otherwise keep the zone

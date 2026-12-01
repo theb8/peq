@@ -113,10 +113,16 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
 
 ### Rules (zone, zone_journ, gisement, …)
 - **Structured columns only**, no R expressions in CSVs.
-- Proposed columns: `valid_from, valid_to, order, zone, quad, lat_min, lat_max, lon_min, lon_max, result, note`.
-- Evaluated in `order`, **first match wins** (mirrors SAS `if / else if` chains); unmatched → fallback defined per rule set
-  (e.g. legacy gisement falls back to `quad`).
-- Generic engine `apply_rules()` in `R/rules.R`.
+- File `params/<name>_rules.csv`, one rule per row: `valid_from, valid_to, order, <conditions…>, result, result_field, note`.
+- Condition columns are named after the field they test: `quad` (one of the space-separated values, e.g. `GX03 GX04`),
+  `quad_not` (none of them), `latd_gt`/`_ge`/`_lt`/`_le` (numeric). Blank cell = no condition; `(blank)` matches a
+  missing value. All conditions of a row must hold; an SAS `or` becomes two rows with the same result.
+- Checked in `order`, **first match wins** (mirrors SAS `if / else if` chains). The result is `result` (fixed) or
+  the value of the field named in `result_field`; the fallback is a last row with no condition (e.g.
+  `result_field = quad` for "else gisement = quad", `result_field = zone` to keep the zone). A record matching no
+  rule stops the run. `apply_rules()` (`R/rules.R`) returns the value and the `order` of the rule that matched.
+- Difference with SAS: a missing number never satisfies a numeric condition (in SAS, missing < any number, so
+  `longd lt -61.9` is true for a missing position).
 - Rule vs correction: a **rule** applies to every record meeting a condition
   (e.g. "drop esp=2 in 19A/20A/20F"); a **correction** fixes specific records.
 
@@ -151,6 +157,11 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
 ### Parity with legacy
 - Each rebuilt year gets a test comparing peq outputs with the legacy `.out`/`.dbf`, within a stated tolerance.
 - **Known legacy bugs are fixed, not reproduced**; each accepted difference is listed in that year's test.
+- `tests/testthat/test-parity-2025.R`: step 1 tows (positions, zone, gisement) match `Peq2025s__u_SE.trait.dbf` on all
+  32 rows (positions within 1e-5°, the .dbf rounding).
+- Tows sampled twice (one sample per species: same nbpc/date/trait, esp 1 and 2): SAS step 1 drops the esp = 2 copy
+  in 19A/20A/20F (`if zone in("19A","20A","20F") and esp=2 then delete;`, the tow weight being the whole tow's):
+  2025 has 3 such pairs (35 headers → 32 tows). To implement as a filtering rule with the estimates.
 
 ## Legacy map (2025 programs, `Commercial/Echantillonnage/2025/`)
 

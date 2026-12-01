@@ -45,3 +45,7 @@ pds_ech,pds_ech,Poids échantillonné,non précisé
 typ_ech,type_ech,Type de mesure (P = poids; T = taille),
 poids,pds,Classe de poids du muscle,non précisé
 nb,nb_indiv,Nombre d'individus,
+lat_deb,lat_deb,Latitude début (degrés décimaux; SAS latd),degré
+lon_deb,lon_deb,Longitude début (degrés décimaux; négative = ouest; SAS longd),degré
+lat_fin,lat_fin,Latitude finale (degrés décimaux),degré
+lon_fin,lon_fin,Longitude finale (degrés décimaux; négative = ouest),degré

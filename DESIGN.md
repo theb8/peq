@@ -63,8 +63,8 @@ peq/
 - Internal package structure (`R/` functions, `DESCRIPTION`, `testthat`).
 - Orchestration: `main.R` for now ({targets} possible later).
 - Packages: fixed-width files read in base R (`readLines` + `substring`; no readr), base R for table manipulation (`reshape`, `merge`, `aggregate`; no dplyr/tidyr), `lubridate`, `yaml`, `testthat`, `foreign` (legacy .dbf for parity).
-  `sf` for geospatial work (tow distances replace `GEO_SAS.SUB`); needs GDAL/GEOS/PROJ/udunits system libs
-  (`sudo apt install libgdal-dev libgeos-dev libproj-dev libudunits2-dev`), not installed yet.
+  `sf` + `lwgeom` for geospatial work (tow distances replace `GEO_SAS.SUB`); need GDAL/GEOS/PROJ/udunits system libs
+  (`sudo apt install libgdal-dev libgeos-dev libproj-dev libudunits2-dev`).
 
 ### Versioning over time
 - Every row of `layouts/*` and `params/*` has `valid_from`, `valid_to` (years, inclusive; blank = open).
@@ -171,6 +171,14 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
 | 2 | `2-Pei2025___.sas` (398 l.) | `petflq25.dat` (detail) | species proportions (Géant=1 / Islande=2) via length-weight regressions per zone | species, params/length_weight |
 | 3 | `3-Peq2025__t.sas` (1709 l.) | `petflq25.dat` | header checks, corrections, `z_journ` by quad, size frequencies weighted by monthly landings | sizefreq, landings, pooling |
 | 4 | `4-Peq2025__p.SAS` (806 l.) | `petfpq25.dat` | muscle weight frequencies, quad fixes per boat, port/zone tables | weightfreq |
+
+Tow distance (`R/distance.R`, `add_tow_distance()`): `dist_vit` = vitesse × 1852 / 60 × duree; `dist_pos` = ellipsoidal
+(WGS84) distance between start and end positions with `sf` + `lwgeom` (s2 off for the call), rounded to 0.01 m;
+`distance` = `dist_pos` if within [0.75, 1.25] × `dist_vit` (inclusive), else `dist_vit`; `val_pos` OK / Pos?.
+Spherical s2 distances were up to 0.29 % short of SAS while a 2025 tow sits 0.15 % from a bound → ellipsoid needed;
+WGS84 vs SAS (Clarke 1866) = 0.15 m max on 2025. Distance is used only for BIOMASSE (g/m²) in the printed tables;
+PUE = kg_musc / (duree_h × larg_m) does not use it. Difference with SAS: if only one of the two distances exists it is
+used (SAS: missing). Parity vs the step 1 listing (`read_sas_listing()`, `R/legacy.R`): all 32 tows, val_pos identical.
 
 Shared lookup: `Commercial/Echantillonnage/GEO_SAS.SUB`: one routine, `HRADILEK`, geodesic distance (km) and azimuths between
 two points on the Clarke 1866 ellipsoid (a = 6378.2064, b = 6356.5838 km). Step 1 uses it only for the tow distance

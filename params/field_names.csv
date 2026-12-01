@@ -49,3 +49,10 @@ lat_deb,lat_deb,Latitude début (degrés décimaux; SAS latd),degré
 lon_deb,lon_deb,Longitude début (degrés décimaux; négative = ouest; SAS longd),degré
 lat_fin,lat_fin,Latitude finale (degrés décimaux),degré
 lon_fin,lon_fin,Longitude finale (degrés décimaux; négative = ouest),degré
+zone_rule,regle_zone,Règle de params/zone_rules.csv appliquée (order),
+gisement,gisement,Gisement,
+gisement_rule,regle_gisement,Règle de params/gisement_rules.csv appliquée (order),
+dist_vit,dist_vitesse,Distance du trait selon vitesse et durée,m
+dist_pos,dist_positions,Distance du trait entre les positions début et fin (ellipsoïde WGS84),m
+distance,distance,Distance du trait retenue (positions si cohérentes avec la vitesse; sinon vitesse),m
+val_pos,validation_positions,Positions utilisées (OK) ou rejetées (Pos?),

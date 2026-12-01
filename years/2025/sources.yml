@@ -70,4 +70,10 @@ legacy_outputs:
     sha256_text: d24eb04110fedb7c06670d32f5bd284f7e5fe13abbccebc008ea0641e47e01b2
     size: 2754
     note: Step 4, muscle weight frequencies
+  listing_step1:
+    path: Echantillonnage/2025/1-SAS Output_Peq_u_se_2025.htm
+    sha256: 78ea39b5861a4bd4dc903b19881ed6a95c8f7e54b9d3340085a9a188b88ba411
+    size: 161074
+    note: 'Step 1 SAS listing (HTML): per-tow distances (Impression des distances
+      calculees), CPUE tables'
 

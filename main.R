@@ -70,3 +70,11 @@ tows <- prep_taille_header(raw$taille$header)
 
 tows <- add_rule_column(tows, cfg, "zone")
 tows <- add_rule_column(tows, cfg, "gisement")
+
+
+# ---- 8. Tow distances -------------------------------------------------------
+# dist_vit = from speed and duration; dist_pos = between the start and end
+# positions. The positions are kept (val_pos = "OK") if dist_pos is within
+# 0.75-1.25 x dist_vit (config.yml), otherwise dist_vit is used ("Pos?").
+
+tows <- add_tow_distance(tows, cfg)

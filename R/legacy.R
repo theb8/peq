@@ -1,7 +1,10 @@
 #' Read a table printed in a legacy SAS HTML listing
 #'
 #' Finds the first table after `title` (e.g. the title2 of a `proc print`)
-#' and returns it as a data frame; columns that hold only numbers are numeric.
+#' and returns it as a data frame; columns that hold only numbers are numeric
+#' (SAS missing values `.` become NA).
+#' Runs of white space (including line breaks inside long titles) count as one
+#' space, in the listing and in `title`.
 #' Used by the parity tests.
 #'
 #' @param path SAS listing (.htm, Latin-1).
@@ -9,7 +12,8 @@
 read_sas_listing <- function(path, title) {
   html <- iconv(paste(readLines(path, encoding = "latin1", warn = FALSE), collapse = "\n"),
                 "latin1", "UTF-8")
-  start <- regexpr(title, html, fixed = TRUE)
+  html <- gsub("\\s+", " ", html)
+  start <- regexpr(gsub("\\s+", " ", title), html, fixed = TRUE)
   if (start < 0) {
     stop("'", title, "' not found in ", basename(path), call. = FALSE)
   }
@@ -26,7 +30,7 @@ read_sas_listing <- function(path, title) {
   names(table) <- cells[[1]]
   table[] <- lapply(table, function(v) {
     number <- suppressWarnings(as.numeric(v))
-    if (all(!is.na(number) | v == "")) number else v
+    if (all(!is.na(number) | v %in% c("", "."))) number else v
   })
   table
 }

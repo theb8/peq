@@ -56,3 +56,25 @@ dist_vit,dist_vitesse,Distance du trait selon vitesse et durée,m
 dist_pos,dist_positions,Distance du trait entre les positions début et fin (ellipsoïde WGS84),m
 distance,distance,Distance du trait retenue (positions si cohérentes avec la vitesse; sinon vitesse),m
 val_pos,validation_positions,Positions utilisées (OK) ou rejetées (Pos?),
+esp_rule,regle_esp,Règle de params/esp_rules.csv appliquée (order),
+estimate_use,utilisation_estimation,"Tableaux où le trait est utilisé (all = tous; species = par espèce seulement; none = aucun)",
+estimate_use_rule,regle_utilisation,Règle de params/estimate_use_rules.csv appliquée (order),
+kg_tot,pds_cap_coquille,Poids de capture du trait en coquille,kg
+kg_musc,pds_muscle,Poids de muscle (capture),kg
+duree_h,duree_h,Durée du trait,heure
+effort,effort,Effort de pêche (durée x largeur de l'engin),h m
+pue,pue,PUE: poids de muscle par heure et mètre d'engin (ratio des moyennes pour un groupe),kg / h m
+n_traits,n_traits,Nombre de traits,
+t_duree,duree_totale,Durée totale des traits,heure
+mm_larg,larg_engin_moy,Largeur moyenne des engins,m
+t_dist,distance_totale,Distance totale des traits,m
+pue1,pue1,PUE (ancien calcul: pds_muscle / (duree_totale x larg_engin_moy)),kg / h m
+biomasse,biomasse,Biomasse: poids de muscle par surface draguée,g / m2
+capt_h,capt_h,Capture de muscle par heure,kg / h
+varpue,var_pue,Variance de la PUE (variance d'un ratio),
+sepue,et_pue,Erreur-type de la PUE,kg / h m
+ic1,ic_inf,Limite inférieure de l'intervalle de confiance de la PUE,kg / h m
+ic2,ic_sup,Limite supérieure de l'intervalle de confiance de la PUE,kg / h m
+n_pue,n_pue,Nombre de traits avec une PUE,
+lon_moy,lon_moy,Longitude moyenne du début des traits (négative = ouest),degré
+lat_moy,lat_moy,Latitude moyenne du début des traits,degré

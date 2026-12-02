@@ -1,0 +1,3 @@
+valid_from,valid_to,order,zone,esp,result,result_field,note
+2025,,10,16A1 16A2 16Ao 16Ae 16C 16E 16F 17A1 18A 15,(blank),2,,"step 1: species not recorded -> Iceland scallop in these zones"
+2025,,99,,,,esp,otherwise keep the species

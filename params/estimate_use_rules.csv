@@ -1,0 +1,4 @@
+valid_from,valid_to,order,zone,esp,result,result_field,note
+2025,,10,19A 20A 20F,2,none,,"step 1 (SAS: 2013): a tow sampled for both species carries the whole tow weight on each record; the esp = 2 copy is dropped"
+2025,,20,20C 20O,2,species,,"step 1: tow weight is the whole tow's; esp = 2 left out of the zone table (species mixed), kept in the tables by species"
+2025,,99,,,all,,used in every table

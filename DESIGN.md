@@ -161,7 +161,34 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
   32 rows (positions within 1e-5°, the .dbf rounding).
 - Tows sampled twice (one sample per species: same nbpc/date/trait, esp 1 and 2): SAS step 1 drops the esp = 2 copy
   in 19A/20A/20F (`if zone in("19A","20A","20F") and esp=2 then delete;`, the tow weight being the whole tow's):
-  2025 has 3 such pairs (35 headers → 32 tows). To implement as a filtering rule with the estimates.
+  2025 has 3 such pairs (35 headers → 32 tows). Implemented as `params/estimate_use_rules.csv` (see CPUE estimates).
+
+### CPUE estimates (`R/estimate.R`, SAS step 1 after the distances)
+- Per tow (`add_tow_cpue()`): `kg_tot` = `pd_trait` (typ_tr C) or `pd_trait` × 8.3 (M); `kg_musc` = `kg_tot` / 8.3;
+  `duree_h` = `duree` / 60 (SAS overwrites `duree`; peq keeps both); `effort` = `duree_h` × `larg_m`;
+  `pue` = `kg_musc` / `effort`.
+- Which tows enter which table: rule set `params/estimate_use_rules.csv` → `estimate_use` = `all` / `species`
+  (tables by species only) / `none`. 2025: esp 2 in 19A/20A/20F → `none` (SAS deletes them in `trois`/`travail`);
+  esp 2 in 20C/20O → `species` (SAS `final2` deletes esp 2 in 19A/20A/20C/20O/20F for the zone table only).
+  Tows are never deleted, so the 35 → 32 drop is visible in `cpue_tows.csv`.
+- Missing species: `params/esp_rules.csv` (esp missing in 16A1/16A2/16Ao/16Ae/16C/16E/16F/17A1/18A/15 → 2).
+  `add_rule_column()` keeps a numeric column numeric.
+- Group CPUE (`cpue_stats()`, H. Bourdages 2002): `pue` = mean(kg_musc) / mean(effort), variance of a ratio
+  (Mood, Graybill & Boes p. 181) with sample var/cov (n − 1), `sepue` = √(varpue / n_pue), CI = ± 1.96 sepue
+  (`ci_multiplier`); plus the older `pue1`, `biomasse` (g/m², the only use of the distance), `capt_h`. Missing
+  values are ignored per variable as in `proc means`/`proc corr`; one tow → no variance (SAS `.`).
+- Tables (`cpue_tables`): zone; zone × esp; zone × nbpc × esp; zone × nbpc × mois × esp; zone × gisement × esp.
+- Maps (`map_positions()`, SAS `.out` for AXUM): mean start position by boat/zone/day (`carte_jour`), by zone with
+  the zone CPUE (`carte_zone`), by boat/zone/month with the CPUE by species (`carte_mois`); longitude kept negative
+  (SAS writes it positive in zon/mois).
+- **Not ported**: SAS `type = "S"` (simulation; zones 20A/20B/20C/20F/16E/16F/19A): set but unused, every
+  `by zone type` is commented out. The "doublon" print (same tow weight on two records) is a listing check only;
+  the duplicates it shows are the `estimate_use = none` tows. `zonfinal` (step 1 end) is computed but never output.
+- Parity 2025 (`test-parity-2025.R`): all five listing tables within 1e-3 relative (SAS prints ~5 digits; t_dist
+  differs by < 2 m on 90 km), tow `pue`/`kg_tot` vs the .dbf within its rounding, the three map `.out` files exact.
+  Boat 137520's speed changes no retained distance, so no CPUE difference.
+- Outputs: `outputs/<year>/cpue_<table>.csv`, `cpue_tows.csv`, `carte_<map>.csv`, with descriptive column names
+  (`translate_names()`).
 
 ## Legacy map (2025 programs, `Commercial/Echantillonnage/2025/`)
 
@@ -216,8 +243,8 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
 2. `years/2025/sources.yml` (paths relative to input root + sha256).
 3. Layouts for 2025 + `read.R`; check record counts.
 4. Engines with unit tests: `corrections.R`, `rules.R`.
-5. Step 1 content: 2025 zone/gisement rules as CSV, 2025 corrections, `distance.R` (`sf`, replaces `GEO_SAS.SUB`), `estimate.R`.
-6. Parity test vs `Peq2025s__u_SE.trait.dbf` and `Peq2025s_m_*.out` (known diff: `an`).
+5. Step 1 content: 2025 zone/gisement rules as CSV, 2025 corrections, `distance.R` (`sf`, replaces `GEO_SAS.SUB`), `estimate.R`. **Done.**
+6. Parity test vs `Peq2025s__u_SE.trait.dbf` and `Peq2025s_m_*.out` (known diff: `an`). **Done** (+ listing tables).
 7. Then steps 2 → 3 → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
 
 ## Environment notes

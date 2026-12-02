@@ -78,3 +78,25 @@ tows <- add_rule_column(tows, cfg, "gisement")
 # 0.75-1.25 x dist_vit (config.yml), otherwise dist_vit is used ("Pos?").
 
 tows <- add_tow_distance(tows, cfg)
+
+
+# ---- 9. Catch per unit effort (CPUE) ----------------------------------------
+# For each tow: muscle weight (kg_musc), effort (hours x dredge width) and CPUE
+# (kg of muscle per hour and metre of dredge). The species of a tow is
+# completed with params/esp_rules.csv, and params/estimate_use_rules.csv says
+# which tables each tow is used in (column estimate_use).
+# Then the CPUE with its variance and confidence interval, by zone; zone and
+# species; zone, boat and species; zone, boat, month and species; zone,
+# gisement and species.
+# To look at a table: View(cpue$zone)
+
+tows <- add_tow_cpue(tows, cfg)
+cpue <- estimate_cpue(tows, cfg)
+
+
+# ---- 10. Positions for maps and writing the results -------------------------
+# Mean start position of the tows by boat and day, by zone, and by boat and
+# month, with the CPUE. Writes cpue_*.csv and carte_*.csv in outputs/<year>/.
+
+maps <- map_positions(tows, cpue)
+write_estimates(cpue, maps, cfg)

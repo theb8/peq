@@ -158,7 +158,7 @@ apply_rules <- function(data, rules, name = "rules") {
 #' Applies `params/<name>_rules.csv` (rules valid in the year of `cfg`) and
 #' stores the result in `column` (replacing it if it exists) and the `order` of
 #' the rule that matched in `<column>_rule`. Prints how many records each rule
-#' matched.
+#' matched. If `column` exists and is numeric (e.g. `esp`), it stays numeric.
 #'
 #' @param data Records.
 #' @param cfg Configuration from [load_config()].
@@ -166,7 +166,17 @@ apply_rules <- function(data, rules, name = "rules") {
 #' @param column Column receiving the result (default: the rule set name).
 add_rule_column <- function(data, cfg, name, column = name) {
   out <- apply_rules(data, read_rules(name, cfg$year, cfg$root), name)
-  data[[column]] <- out$value
+  value <- out$value
+  if (is.numeric(data[[column]])) {
+    number <- suppressWarnings(as.numeric(value))
+    if (any(is.na(number) & !is.na(value))) {
+      stop(name, ": ", column, " is numeric but a rule gives a non-number: ",
+           paste(unique(value[is.na(number) & !is.na(value)]), collapse = ", "), call. = FALSE)
+    }
+    value <- if (is.integer(data[[column]]) && all(number == round(number), na.rm = TRUE))
+      as.integer(number) else number
+  }
+  data[[column]] <- value
   data[[paste0(column, "_rule")]] <- out$rule
   counts <- table(paste0(out$value, " (rule ", out$rule, ")"))
   message(name, ": ", paste0(names(counts), ": ", counts, collapse = ", "))

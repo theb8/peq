@@ -48,18 +48,21 @@ read_sas_listing <- function(path, title) {
 #' Takes every page whose title (title1 to title10) is exactly `title`, so a
 #' table split over pages or by `by` groups is read whole. Returns one row per
 #' class combination: the `by` variables (from the by lines, e.g.
-#' `gisement=Est`), the class variables, `N Obs`, then one column per analysis
-#' variable. Only listings with one statistic (e.g. Sum) are read. Blank class
-#' cells repeat the value of the row above, as printed by SAS.
-#' Used by the parity tests.
+#' `gisement=Est`), the class variables, `N Obs`, then the values:
+#' - several analysis variables with one statistic (stacked cells, e.g. Sum of
+#'   nb_vif and pds_tot): one column per variable;
+#' - one analysis variable with several statistics: one column per statistic
+#'   (e.g. Sum Wgts, Mean, Median).
+#' Blank class cells repeat the value of the row above, as printed by SAS.
+#' Class values are as printed (formatted, e.g. GEANT, Mars). Used by the parity
+#' tests.
 #'
 #' @param path SAS listing (.htm, Latin-1).
 #' @param title Title of the pages, e.g. "Zone 20A".
 read_sas_means <- function(path, title) {
   html <- gsub("&nbsp;", " ", read_listing_html(path))
   pages <- strsplit(html, 'class="c systemtitle">', fixed = TRUE)[[1]][-1]
-  title <- gsub("\\s+", " ", title)
-  title <- enc2utf8(trimws(title))
+  title <- enc2utf8(trimws(gsub("\\s+", " ", title)))
   titled <- vapply(pages, function(p) {
     grepl(paste0(">", title, "<"), gsub(" *([<>]) *", "\\1", paste0(">", p)), fixed = TRUE)
   }, logical(1))
@@ -68,7 +71,7 @@ read_sas_means <- function(path, title) {
     stop("no page titled '", title, "' in ", basename(path), call. = FALSE)
   }
 
-  # Leaf cells (text only) in order: by lines, column headers, class cells, stacked values
+  # Leaf cells (text only) in order: by lines, column headers, class cells, values
   pattern <- '<(TH|TD|DIV) class="?([^">]*)"?[^>]*>([^<]*)</(TH|TD|DIV)>'
   rows <- list()
   for (page in pages) {
@@ -78,57 +81,54 @@ read_sas_means <- function(path, title) {
     text <- trimws(sub(pattern, "\\3", cells, ignore.case = TRUE, perl = TRUE))
 
     by <- list()
-    header <- character(0)
+    header <- character(0)   # class variables and N Obs
+    stats <- character(0)    # column headers after N Obs
     in_header <- FALSE
-    current <- NULL
-    key <- character(0)
-    vars <- character(0)
+    key <- character(0)      # class values of the current row
+    previous <- character(0) # class values of the row above
+    names_ <- character(0)
     values <- character(0)
     flush <- function() {
       if (length(values) == 0) return(NULL)
-      n_class <- length(header) - 3
-      row <- c(by, as.list(stats::setNames(key[seq_len(n_class)], header[seq_len(n_class)])),
-               list(`N Obs` = key[n_class + 1]), as.list(stats::setNames(values, vars)))
+      if (length(names_) == 0) names_ <- stats   # one variable, statistics in columns
+      row <- c(by, as.list(stats::setNames(key, header)), as.list(stats::setNames(values, names_)))
       as.data.frame(row, check.names = FALSE, stringsAsFactors = FALSE)
     }
     for (k in seq_along(cells)) {
       if (grepl("byline", class[k])) {
-        rows <- c(rows, list(flush())); vars <- values <- key <- character(0)
+        rows <- c(rows, list(flush())); names_ <- values <- key <- character(0)
         parts <- regmatches(text[k], regexec("^([^=]+)=(.*)$", text[k]))[[1]]
         by <- stats::setNames(list(trimws(parts[3])), trimws(parts[2]))
+        previous <- character(0)
       } else if (grepl("header", class[k]) && tag[k] == "TH") {
+        if (startsWith(text[k], "Analysis Variable")) next
         if (!in_header) {
-          rows <- c(rows, list(flush())); vars <- values <- key <- character(0)
-          header <- character(0)
+          rows <- c(rows, list(flush())); names_ <- values <- key <- character(0)
+          header <- stats <- previous <- character(0)
+          in_header <- TRUE
         }
-        header <- c(header, text[k])
-        in_header <- TRUE
+        if (length(header) == 0 || utils::tail(header, 1) != "N Obs") header <- c(header, text[k])
+        else stats <- c(stats, text[k])
       } else if (grepl("\\bt data\\b", class[k])) {
         in_header <- FALSE
-        if (length(values) > 0) {
-          rows <- c(rows, list(flush())); vars <- values <- character(0)
-          current <- character(0)
+        if (length(values) > 0 || length(key) == length(header)) {
+          rows <- c(rows, list(flush())); names_ <- values <- key <- character(0)
         }
-        if (is.null(current)) current <- character(0)
-        current <- c(current, text[k])
-        if (length(current) == length(header) - 2) {
-          # blank class cells repeat the row above
-          blank <- current == ""
-          if (length(key) == length(current)) current[blank] <- key[blank]
-          key <- current
-          current <- character(0)
+        key <- c(key, text[k])
+        if (length(key) == length(header)) {
+          blank <- key == ""
+          if (length(previous) == length(key)) key[blank] <- previous[blank]
+          previous <- key
         }
       } else if (grepl("stacked_value", class[k])) {
-        in_header <- FALSE
-        if (tag[k] == "TH") vars <- c(vars, text[k]) else values <- c(values, text[k])
+        if (tag[k] == "TH") names_ <- c(names_, text[k]) else values <- c(values, text[k])
+      } else if (grepl("\\bdata\\b", class[k]) && tag[k] == "TD") {
+        values <- c(values, text[k])
       }
     }
     rows <- c(rows, list(flush()))
   }
   rows <- rows[!vapply(rows, is.null, logical(1))]
-  if (length(header) > 0 && length(header) - which(header == "Variable") != 1) {
-    stop("read_sas_means: only one statistic per variable is supported", call. = FALSE)
-  }
   table <- do.call(rbind, rows)
   table[] <- lapply(table, function(v) {
     number <- suppressWarnings(as.numeric(v))

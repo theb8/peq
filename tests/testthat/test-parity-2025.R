@@ -168,3 +168,87 @@ test_that("step 2 species tables match the SAS listing", {
     expect_equal(m$pds_tot.peq, m$pds_tot.sas, tolerance = 1e-7, label = paste(table, "pds_tot"))
   }
 })
+
+test_that("step 3 sizes, counts and mortality match the SAS listing", {
+  # Unweighted part of step 3 (the weighting by landings is not ported yet).
+  # SAS prints formatted species and months; means 2 decimals, percentages 5
+  # significant digits. SAS prints the dead scallops per tow and size class;
+  # peq per tow (summed here).
+  cfg <- load_config(2025, root = root)
+  raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
+  details <- suppressMessages(add_size_class(prep_taille_detail(raw$taille$detail, prepared_tows()), cfg))
+  out <- suppressMessages(estimate_sizes(details))
+  listing <- source_path(cfg, "listing_step3", "legacy_outputs")
+  months <- c(Mars = 3, Avril = 4, Mai = 5, Juin = 6, Juillet = 7, Aout = 8, Septembre = 9,
+              Octobre = 10, Novembre = 11, Decembre = 12)
+  sas_table <- function(x) {
+    names(x) <- sub("^no_trait$", "trait", names(x))
+    if (is.character(x$esp)) x$esp <- c(GEANT = 1L, ISLANDE = 2L)[trimws(x$esp)]
+    if ("mois" %in% names(x) && is.character(x$mois)) x$mois <- months[trimws(x$mois)]
+    x
+  }
+  # pairs: peq column = SAS column
+  compare <- function(peq, sas, by, pairs, tolerance, label) {
+    names(sas)[!names(sas) %in% by] <- paste0("sas_", names(sas)[!names(sas) %in% by])
+    m <- merge(peq, sas, by = by)
+    expect_equal(nrow(m), nrow(sas), label = paste(label, "rows"))
+    expect_equal(nrow(peq), nrow(sas), label = paste(label, "rows in peq"))
+    for (v in names(pairs)) {
+      sas_v <- paste0("sas_", pairs[[v]])
+      expect_true(all(c(v, sas_v) %in% names(m)), label = paste(label, v, "columns"))
+      expect_lt(max(abs(m[[v]] - m[[sas_v]])), tolerance, label = paste(label, v))
+    }
+    m
+  }
+  # Accepted difference: SAS min/max include records with dead scallops only
+  # (nb_vif = 0, weight 0); peq gives the size range of the live scallops.
+  # 2025: 20A giant June (87 mm, dead only) in zone_mois and gisement_mois.
+  stat_pairs <- c(n_obs = "N Obs", nb_tot = "Sum Wgts", taille_moy = "Mean", taille_med = "Median")
+  means <- c(zone = "par ZONE", zone_mois = "par zone et par mois", gisement = "par GISEMENT",
+             gisement_mois = "par GISEMENT et par mois")
+  measured <- details[!is.na(details$taille), ]
+  for (table in names(means)) {
+    by <- size_tables[[table]]
+    sas <- sas_table(read_sas_means(listing, paste(
+      "Nombre total de pétoncles (sumwgt) et taille moyenne (mean)", means[[table]])))
+    m <- compare(out$sizes[[table]], sas, by, stat_pairs, 0.005 + 1e-9, table)
+    all_records <- table_by(measured, by, function(x) {
+      data.frame(all_min = min(x$taille), all_max = max(x$taille))
+    })
+    m <- merge(m, all_records, by = by)
+    expect_equal(m$sas_Minimum, m$all_min, label = paste(table, "SAS minimum (all records)"))
+    expect_equal(m$sas_Maximum, m$all_max, label = paste(table, "SAS maximum (all records)"))
+    live <- table_by(measured[measured$nb_vif > 0, ], by, function(x) {
+      data.frame(live_min = min(x$taille), live_max = max(x$taille))
+    })
+    m <- merge(m, live, by = by)
+    expect_equal(m$taille_min, m$live_min, label = paste(table, "peq minimum (live)"))
+    expect_equal(m$taille_max, m$live_max, label = paste(table, "peq maximum (live)"))
+  }
+
+  sas <- sas_table(read_sas_listing(listing, "Nombre total de pétoncles mesurés par zone, bateau"))
+  compare(out$sizes$zone_nbpc_mois, sas, size_tables$zone_nbpc_mois, c(nb_tot = "nb_tot"), 1e-9,
+          "zone_nbpc_mois")
+
+  dead <- c(zone_nbpc_mois = "par espèce, zone, NBPC", zone = "par espèce et zone",
+            gisement = "par espèce et GISEMENT")
+  for (table in names(dead)) {
+    by <- mortality_tables[[table]]
+    sas <- sas_table(read_sas_listing(listing, paste("Pourcentage des claquettes", dead[[table]])))
+    compare(out$mortality[[table]], sas, by,
+            c(vif_tot = "vif_tot", mort_tot = "mort_tot", mort_p = "mort_p"), 5e-5, table)
+    sas <- sas_table(read_sas_listing(listing, paste("Pourcentage de pétoncles de taille prérecrues",
+                                                     dead[[table]])))
+    compare(out$mortality[[table]], sas, by,
+            c(vif_pre = "vif_pre", vif_comm = "vif_comm", pour_pre = "pour_pre"), 5e-5, table)
+  }
+
+  by <- mortality_tables$trait
+  sas <- sas_table(read_sas_listing(listing, "Pourcentage des claquettes par espèce et trait"))
+  sas <- stats::aggregate(cbind(vif_tot, mort_tot) ~ esp + zone + nbpc + jour + mois + trait, sas, sum)
+  compare(out$mortality$trait, sas, by, c(vif_tot = "vif_tot", mort_tot = "mort_tot"), 1e-9,
+          "trait")
+  sas <- sas_table(read_sas_listing(listing, "Pourcentage de pétoncles de taille prérecrues par espèce et trait"))
+  compare(out$mortality$trait, sas, by,
+          c(vif_pre = "vif_pre", vif_comm = "vif_comm", pour_pre = "pour_pre"), 5e-5, "trait")
+})

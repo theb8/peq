@@ -32,8 +32,9 @@ reference:
     path: Echantillonnage/2025/Répartition_mensuelle_Pétoncle_2025.xlsx
     sha256: 1520af2f7e3e9616c5d99708d49230004b2f5aad11186e4a750cdafebeb8a997
     size: 18427
-    note: Monthly landings by zone, presumed source of the values typed into step
-      3 (to confirm)
+    note: 'Not the landings: number of samples and of scallops measured by zone and
+      month (at sea and at port), 2025. The landings typed into step 3 come from the
+      Ziff summaries (not in the archive)'
 legacy_outputs:
   trait_dbf:
     path: Echantillonnage/2025/Peq2025s__u_SE.trait.dbf
@@ -82,4 +83,10 @@ legacy_outputs:
     size: 857602
     note: 'Step 2 SAS listing (HTML): sums of nb_vif and muscle weight by month, quad,
       gisement and species'
+  listing_step3:
+    path: Echantillonnage/2025/3-SAS Output_Peq_t_2025.htm
+    sha256: ab07718fc5d93e1caefb8382564814ddeeff527d1d4719822825082f5cf3ca1a
+    size: 165083
+    note: 'Step 3 SAS listing (HTML): sizes, counts, dead and pre-recruit percentages
+      (unweighted)'
 

@@ -257,7 +257,35 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
 - Program headers still say `Peq2022…` (copied forward each year).
 - Ziff (out of scope, for reference): 2024/2025 `1-P_Zif`, `2-P_Valid`, `4-P_Summ` point at 2022 inputs; path typos
   `ziff\20242\`, `ziff\20252\`. Actual 2024/2025 output .dbf contain the right years → saved .sas ≠ what was run.
+- `3-Peq2025__t.sas` part A computes `latd`/`longd` after `return` (never set) → gisements printed wrong (print only);
+  `"Gk47"` in the z_journ list never matches.
 - Legacy files are Latin-1 with CRLF.
+
+### Sizes of the at-sea samples (`R/sizefreq.R`, SAS step 3 `3-Peq2025__t.sas`, unweighted part)
+- Zone check (part A, `check_zone_journ()`): `params/zone_journ_rules.csv` gives the zone expected from the quad
+  (SAS `z_journ`); 20A/20B/20C, 19A, 15, 17A are not checked (z_journ = zone), 16A1 only on GX04. Tows whose zone
+  differs are a warning and `controle_zones.csv` (SAS prints them). 2025: none. SAS writes `"Gk47"`, which never
+  matches GK47; peq writes GK47.
+- Length records: the step 2 `details` (all zones), with step 1 zone and gisement. `add_size_class()`:
+  `params/prerecruit_rules.csv` → `taille_comm` (giant 100 mm in 18B/18B1/19A and 20A/20B/20C/20O/20F, Iceland 70 mm,
+  "none" elsewhere) and `classe` pre / comm (SAS `gross`).
+- Tables (`estimate_sizes()`), not weighted: `sizes` by `size_tables` (esp × zone, × mois, × nbpc × mois,
+  esp × gisement, × mois): `n_obs`, `nb_tot` (live, SAS sumwgt), weighted mean, median (SAS weighted definition,
+  `weighted_median()`), min, max of `taille`; `mortality` by `mortality_tables` (esp × zone, × nbpc × mois,
+  esp × gisement, per tow): `mort_p`, `pour_pre` with their counts; `freq`: live scallops by esp × zone × mois × taille
+  (input of the weighting). Outputs `tailles_*.csv`, `mortalite_*.csv`.
+- Differences with SAS: min/max are of the live scallops (SAS includes records with dead scallops only, weight 0:
+  2025 June 20A giant, 87 vs 88 mm); dead scallops per tow (SAS per tow and size class); groups with no commercial
+  size are kept with `pour_pre` missing (SAS leaves them out of the pre-recruit tables).
+- Not ported: the header prints and `proc freq` descriptions of part A (data listing only); the 18A Excel import
+  (commented out). Part A's gisement is computed before the positions exist (`latd`/`longd` set after `return`, so
+  missing): every HD50 header prints as Chaine-Pas, HC49/HD49 as Ouest. Print only; part B (`combine`) is correct.
+- Parity 2025: the four size tables (n_obs, sumwgt, mean, median within the 2 printed decimals; SAS min/max = all
+  records, peq = live), boat × month counts, the three dead/pre-recruit tables and the per-tow tables.
+- **Pending: the weighting by landings** (`frq` → `n_annee`, `Peq2025__t.out`; by gisement → `Freq_gis_2025(t).xlsx`).
+  Needs: the length-weight relations of step 3 (differ from step 2 for 20A; Iceland intercept −9.90759 suspicious),
+  the monthly landings (typed sums in SAS; `Répartition_mensuelle_…xlsx` is not the landings) and the species split
+  ratios (typed, source not recorded). See open questions.
 
 ## Open questions (to revisit as more years are added)
 Differences with SAS kept on purpose for now; no effect on 2025. Decide once older years show whether they matter.
@@ -268,6 +296,13 @@ Differences with SAS kept on purpose for now; no effect on 2025. Decide once old
   (`params/gisement_rules.csv`, order 99, `result_field = quad`); step 2 gives "Autres" (and has no GL37 rule). peq uses
   the step 1 rules for both steps. In 2025 every step 2 tow (20A) matches a named gisement. Options: keep the quad,
   switch to "Autres", or a separate rule set for step 2 (e.g. `params/gisement_species_rules.csv`).
+  Step 3 has a third variant: fallback `zone` for 18A, else the quad, and no Prevel / Baie de Gaspé / Forillon / GL37
+  rules. peq uses the step 1 rules everywhere.
+- **Zone recoding differs between steps.** Step 1: 16A → 16A1 (GX03/GX04) / 16A2, 17A → 17A1 / 17A2, 18B → 18B1.
+  Step 3 (`combine`): only 16A + GX04 → 16A1 (16A + GX03 stays 16A), 17A kept, 18B → 18B1 / 18B2 by quad. peq uses
+  the step 1 zones everywhere; no 2025 effect (16A GX04, 20A). The zone check flags an 18B tow in an 18B2 quad.
+- **Length-weight relations (step 3), landings and species split for the weighting**: see the step 3 section;
+  survey relations to be exported by the survey scripts (`write_survey()`) and checked by peq.
 
 ## Plan
 1. Scaffold: `DESCRIPTION`, renv, `config.yml`, `.gitignore` (`outputs/`, `renv/library/`, `_targets/`), `main.R`.
@@ -276,7 +311,7 @@ Differences with SAS kept on purpose for now; no effect on 2025. Decide once old
 4. Engines with unit tests: `corrections.R`, `rules.R`.
 5. Step 1 content: 2025 zone/gisement rules as CSV, 2025 corrections, `distance.R` (`sf`, replaces `GEO_SAS.SUB`), `estimate.R`. **Done.**
 6. Parity test vs `Peq2025s__u_SE.trait.dbf` and `Peq2025s_m_*.out` (known diff: `an`). **Done** (+ listing tables).
-7. Then steps 2 (**done**) → 3 → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
+7. Then steps 2 (**done**) → 3 (unweighted part **done**; weighting pending) → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
 
 ## Environment notes
 - Claude Code sandbox: writes allowed only in the working directory → launch Claude from `~/projects/peq`;

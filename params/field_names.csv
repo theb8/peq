@@ -83,3 +83,19 @@ pds_tot,pds_muscle_total,Poids de muscle des pétoncles vivants (poids_est x nb_
 n_obs,n_enregistrements,Nombre d'enregistrements de taille,
 prop_nb,prop_nombre,Proportion de l'espèce en nombre de pétoncles vivants dans le groupe,
 prop_pds,prop_poids,Proportion de l'espèce en poids de muscle dans le groupe,
+z_journ,zone_selon_fond,Zone attendue selon le fond de pêche (SAS z_journ; étape 3),
+z_journ_rule,regle_zone_selon_fond,Règle de params/zone_journ_rules.csv appliquée (order),
+taille_comm,taille_commerciale,Taille commerciale (params/prerecruit_rules.csv),mm
+taille_comm_rule,regle_taille_commerciale,Règle de params/prerecruit_rules.csv appliquée (order),
+classe,classe_taille,Classe de taille: pre = prérecrue (sous la taille commerciale); comm = commerciale (SAS gross),
+nb_tot,nb_vivants_mesures,Nombre de pétoncles vivants mesurés,
+taille_moy,taille_moy,Taille moyenne des pétoncles vivants (pondérée par le nombre),mm
+taille_med,taille_med,Taille médiane des pétoncles vivants (pondérée par le nombre),mm
+taille_min,taille_min,Taille minimale des pétoncles vivants,mm
+taille_max,taille_max,Taille maximale des pétoncles vivants,mm
+vif_tot,nb_vivants_total,Nombre de pétoncles vivants,
+mort_tot,nb_morts_total,Nombre de pétoncles morts (claquettes),
+mort_p,pourc_morts,Pourcentage de morts: morts / (vivants + morts) x 100,%
+vif_pre,nb_prerecrues,Nombre de prérecrues vivantes (sous la taille commerciale),
+vif_comm,nb_commerciaux,Nombre de pétoncles vivants de taille commerciale,
+pour_pre,pourc_prerecrues,Pourcentage de prérecrues: prérecrues / (prérecrues + commerciaux) x 100,%

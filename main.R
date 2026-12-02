@@ -108,12 +108,32 @@ write_estimates(cpue, maps, cfg)
 # relation of the research surveys). Then the number and muscle weight of each
 # species, and its proportion, by zone and month; zone, month and quad; zone,
 # gisement and month. Writes especes_*.csv in outputs/<year>/.
+# details = all length records of the year; weights = those with a muscle weight.
 # To look at a table: View(species$mois)
 
 details <- prep_taille_detail(raw$taille$detail, tows)
-details <- add_muscle_weight(details, cfg)
-species <- estimate_species(details)
+weights <- add_muscle_weight(details, cfg)
+species <- estimate_species(weights)
 write_tables(species, cfg, "especes")
+
+
+# ---- 12. Checks and sizes of the at-sea samples (SAS step 3) ----------------
+# Zone check: the zone of each tow is compared with the zone of its quad
+# (params/zone_journ_rules.csv); differences are listed in controle_zones.csv.
+# Sizes: number of scallops measured and their size (mean, median, min, max)
+# by species and zone, month, boat, gisement. Mortality: percentage of dead
+# scallops and of pre-recruits (under the commercial size of
+# params/prerecruit_rules.csv). Not weighted by the landings.
+# Writes tailles_*.csv and mortalite_*.csv in outputs/<year>/.
+# To look at a table: View(sizes$sizes$zone)
+
+tows <- check_zone_journ(tows, cfg)
+write_output(zone_mismatches(tows), cfg, "controle_zones.csv")
+
+details <- add_size_class(details, cfg)
+sizes <- estimate_sizes(details)
+write_tables(c(sizes$sizes, list(freq = sizes$freq)), cfg, "tailles")
+write_tables(sizes$mortality, cfg, "mortalite")
 
 
 

@@ -100,3 +100,28 @@ cpue <- estimate_cpue(tows, cfg)
 
 maps <- map_positions(tows, cpue)
 write_estimates(cpue, maps, cfg)
+
+
+# ---- 11. Proportion of the two species (SAS step 2) -------------------------
+# In the zones of params/length_weight.csv (2025: 19A, 20A, 20F), the muscle
+# weight of each measured scallop is estimated from its length (length-weight
+# relation of the research surveys). Then the number and muscle weight of each
+# species, and its proportion, by zone and month; zone, month and quad; zone,
+# gisement and month. Writes especes_*.csv in outputs/<year>/.
+# To look at a table: View(species$mois)
+
+details <- prep_taille_detail(raw$taille$detail, tows)
+details <- add_muscle_weight(details, cfg)
+species <- estimate_species(details)
+write_tables(species, cfg, "especes")
+
+
+
+
+
+
+
+
+
+
+

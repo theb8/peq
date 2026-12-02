@@ -13,3 +13,18 @@ write_output <- function(x, cfg, name) {
   message("written: ", path)
   invisible(path)
 }
+
+#' Write a list of tables to the output folder of the year
+#'
+#' Writes `<prefix>_<name>.csv` for each table of the list, with the
+#' descriptive column names of `params/field_names.csv`.
+#'
+#' @param tables Named list of data frames.
+#' @param cfg Configuration from [load_config()].
+#' @param prefix File name prefix, e.g. "cpue".
+write_tables <- function(tables, cfg, prefix) {
+  fields <- read_field_names(cfg$root)
+  for (name in names(tables)) {
+    write_output(translate_names(tables[[name]], fields), cfg, paste0(prefix, "_", name, ".csv"))
+  }
+}

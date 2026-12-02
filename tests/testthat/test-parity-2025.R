@@ -142,3 +142,29 @@ test_that("step 1 map exports match the SAS .out files", {
   expect_equal(-m$lon_moy, m$lo_moy, tolerance = 1e-8)
   expect_equal(m$pue.x, m$pue.y, tolerance = 1e-8)
 })
+
+test_that("step 2 species tables match the SAS listing", {
+  # SAS prints 20A and 20F together ("Zone 20A"); 2025 has no 20F or 19A sample,
+  # so the 20A tables of peq are compared directly. Sums printed to ~8 digits.
+  cfg <- load_config(2025, root = root)
+  raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
+  details <- prep_taille_detail(raw$taille$detail, prepared_tows())
+  species <- suppressMessages(estimate_species(suppressMessages(add_muscle_weight(details, cfg))))
+  expect_setequal(unique(species$mois$zone), "20A")
+
+  listing <- source_path(cfg, "listing_step2", "legacy_outputs")
+  titles <- list(mois = "Zone 20A", quad = "Zone 20A Centre",
+                 gisement = "Gisements Îles-de-la-Madeleine")
+  for (table in names(titles)) {
+    sas <- read_sas_means(listing, titles[[table]])
+    names(sas) <- sub("^quadril$", "quad", sub("^N Obs$", "n_obs", names(sas)))
+    by <- setdiff(species_tables[[table]], "zone")
+    peq <- species[[table]]
+    m <- merge(peq, sas, by = by, suffixes = c(".peq", ".sas"))
+    expect_equal(nrow(m), nrow(sas), label = paste(table, "rows"))
+    expect_equal(nrow(peq), nrow(sas), label = paste(table, "rows in peq"))
+    expect_equal(m$n_obs.peq, m$n_obs.sas, label = paste(table, "n_obs"))
+    expect_equal(m$nb_vif.peq, m$nb_vif.sas, label = paste(table, "nb_vif"))
+    expect_equal(m$pds_tot.peq, m$pds_tot.sas, tolerance = 1e-7, label = paste(table, "pds_tot"))
+  }
+})

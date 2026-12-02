@@ -78,3 +78,8 @@ ic2,ic_sup,Limite supérieure de l'intervalle de confiance de la PUE,kg / h m
 n_pue,n_pue,Nombre de traits avec une PUE,
 lon_moy,lon_moy,Longitude moyenne du début des traits (négative = ouest),degré
 lat_moy,lat_moy,Latitude moyenne du début des traits,degré
+poids_est,pds_muscle_estime,Poids de muscle d'un pétoncle selon la relation taille-poids (SAS poids; étape 2),g
+pds_tot,pds_muscle_total,Poids de muscle des pétoncles vivants (poids_est x nb_vif),g
+n_obs,n_enregistrements,Nombre d'enregistrements de taille,
+prop_nb,prop_nombre,Proportion de l'espèce en nombre de pétoncles vivants dans le groupe,
+prop_pds,prop_poids,Proportion de l'espèce en poids de muscle dans le groupe,

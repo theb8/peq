@@ -212,11 +212,6 @@ map_positions <- function(tows, cpue) {
 #' @param maps Tables from [map_positions()].
 #' @param cfg Configuration from [load_config()].
 write_estimates <- function(cpue, maps, cfg) {
-  fields <- read_field_names(cfg$root)
-  for (name in names(cpue)) {
-    write_output(translate_names(cpue[[name]], fields), cfg, paste0("cpue_", name, ".csv"))
-  }
-  for (name in names(maps)) {
-    write_output(translate_names(maps[[name]], fields), cfg, paste0("carte_", name, ".csv"))
-  }
+  write_tables(cpue, cfg, "cpue")
+  write_tables(maps, cfg, "carte")
 }

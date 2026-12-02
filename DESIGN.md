@@ -2,7 +2,7 @@
 
 Rewrite in R of the legacy SAS processing of the **commercial scallop (pétoncle) sampling**
 (`~/projects/Commercial/Echantillonnage`): **at-sea sampling** (`petflq*.dat`, individual shell length, *taille*)
-and **port sampling** (`petfpq*.dat`, individual muscle weight, *poids*). Status: design agreed, no code written yet.
+and **port sampling** (`petfpq*.dat`, individual muscle weight, *poids*).
 This file is the handoff from the design discussion (2026-09-22/23).
 
 ## Principles
@@ -190,6 +190,27 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
 - Outputs: `outputs/<year>/cpue_<table>.csv`, `cpue_tows.csv`, `carte_<map>.csv`, with descriptive column names
   (`translate_names()`).
 
+### Species proportions (`R/species.R`, SAS step 2 `2-Pei2025___.sas`)
+- Purpose: proportion (number, muscle weight) of giant (esp 1) and Iceland (esp 2) scallop in the at-sea samples of
+  the Îles-de-la-Madeleine and Gaspésie, by month. SAS prints only the sums (listing); the proportions were worked out
+  by hand and are not read by step 3 ("voir Pei" comment). peq adds `prop_nb` / `prop_pds`.
+- Length records (`prep_taille_detail()`): detail records joined to their tow (step 1 `tows`: zone after zone rules,
+  gisement). `esp`, `no_ech`, `date` come from the header as in SAS; a warning lists details that disagree (none in
+  2025).
+- Muscle weight (`add_muscle_weight()`): `params/length_weight.csv` (zone × esp, valid_from/valid_to, source):
+  `poids_est` = exp(slope × log(taille) + intercept) g (SAS `poids`, renamed: `poids` is the port weight class),
+  `pds_tot` = `poids_est` × `nb_vif`. Zones kept = zones of the file (2025: 19A, 20A, 20F, = SAS `if zone in(...)`).
+  2025 relations: 20A/20F giant 2022, Iceland 2019; 19A 2006 (commented 18B/16A1 relations not ported).
+- Tables (`species_tables`): zone × mois × esp; zone × mois × quad × esp; zone × gisement × mois × esp, with `n_obs`
+  (SAS N Obs), sums of `nb_vif`, `pds_tot`. Outputs `especes_<table>.csv`.
+- Differences with SAS: tables by zone (SAS pools 20A + 20F in its "Zone 20A" tables; 2025 has no 20F); gisement from
+  the step 1 rules (`gisement_rules.csv`): same rules except the fallback (step 1: the quad; step 2: "Autres") and
+  GL37 (16E, not a step 2 zone); missing species kept as a group (SAS `class` drops them). The first two are
+  undecided, see **Open questions**.
+- Parity 2025: the three listing tables (`read_sas_means()`) — n_obs and nb_vif exact, pds_tot within 1e-7.
+- `read_listing_html()`: listings are read as bytes and converted once (marking lines latin1 then converting again
+  encoded accented letters twice; titles with accents could not be found).
+
 ## Legacy map (2025 programs, `Commercial/Echantillonnage/2025/`)
 
 | Step | SAS | Input | What it does | peq module |
@@ -238,6 +259,16 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
   `ziff\20242\`, `ziff\20252\`. Actual 2024/2025 output .dbf contain the right years → saved .sas ≠ what was run.
 - Legacy files are Latin-1 with CRLF.
 
+## Open questions (to revisit as more years are added)
+Differences with SAS kept on purpose for now; no effect on 2025. Decide once older years show whether they matter.
+- **20A and 20F: separate or pooled in step 2.** SAS pools them in its "Zone 20A" tables (`where zone in("20A","20F")`);
+  peq gives them separately (`species_tables` group by zone). 2025 has no 20F sample. If pooling is wanted, it can be
+  a grouping rule (e.g. a `secteur` column from a rule set) rather than code, so it can change with `valid_from`/`valid_to`.
+- **Gisement fallback: the quad or "Autres".** Step 1 gives the quad when no gisement rule matches
+  (`params/gisement_rules.csv`, order 99, `result_field = quad`); step 2 gives "Autres" (and has no GL37 rule). peq uses
+  the step 1 rules for both steps. In 2025 every step 2 tow (20A) matches a named gisement. Options: keep the quad,
+  switch to "Autres", or a separate rule set for step 2 (e.g. `params/gisement_species_rules.csv`).
+
 ## Plan
 1. Scaffold: `DESCRIPTION`, renv, `config.yml`, `.gitignore` (`outputs/`, `renv/library/`, `_targets/`), `main.R`.
 2. `years/2025/sources.yml` (paths relative to input root + sha256).
@@ -245,7 +276,7 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
 4. Engines with unit tests: `corrections.R`, `rules.R`.
 5. Step 1 content: 2025 zone/gisement rules as CSV, 2025 corrections, `distance.R` (`sf`, replaces `GEO_SAS.SUB`), `estimate.R`. **Done.**
 6. Parity test vs `Peq2025s__u_SE.trait.dbf` and `Peq2025s_m_*.out` (known diff: `an`). **Done** (+ listing tables).
-7. Then steps 2 → 3 → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
+7. Then steps 2 (**done**) → 3 → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
 
 ## Environment notes
 - Claude Code sandbox: writes allowed only in the working directory → launch Claude from `~/projects/peq`;

@@ -76,4 +76,10 @@ legacy_outputs:
     size: 161074
     note: 'Step 1 SAS listing (HTML): per-tow distances (Impression des distances
       calculees), CPUE tables'
+  listing_step2:
+    path: Echantillonnage/2025/2-SAS Output_Pei_2025.htm
+    sha256: c6c3d98a702473fa49efe8c3960ba70504cce4723da9171df643a26f31dc636b
+    size: 857602
+    note: 'Step 2 SAS listing (HTML): sums of nb_vif and muscle weight by month, quad,
+      gisement and species'
 

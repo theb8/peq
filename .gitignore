@@ -30,3 +30,5 @@ _targets/
 
 # Local, not part of the project
 claude_context/
+CLAUDE.md
+NEXT.md

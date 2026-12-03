@@ -1,7 +1,41 @@
-valid_from,valid_to,zone,esp,slope,intercept,source
-2025,,20A,1,3.11275,-11.51698,"Research survey Îles-de-la-Madeleine 2022, giant scallop (SAS step 2)"
-2025,,20F,1,3.11275,-11.51698,"Research survey Îles-de-la-Madeleine 2022, giant scallop (SAS step 2)"
-2025,,20A,2,2.95065,-10.45929,"Research survey Îles-de-la-Madeleine 2019, Iceland scallop; no Iceland biometry in 2022 (SAS step 2)"
-2025,,20F,2,2.95065,-10.45929,"Research survey Îles-de-la-Madeleine 2019, Iceland scallop; no Iceland biometry in 2022 (SAS step 2)"
-2025,,19A,1,3.01341,-11.26404,"Research survey 2006, 19A, giant scallop (SAS step 2)"
-2025,,19A,2,2.88547,-10.44993,"Research survey 2006, 19A, Iceland scallop (SAS step 2)"
+valid_from,valid_to,zone,esp,step,s_zone,slope,intercept,status,origin,fit_id,source,updated
+2025,,20A,1,2,global,3.11275,-11.51698,in_use,legacy_sas,,"2-Pei2025___.sas l. 188: ""valeur Recherche Géant globale de 2022""",
+2025,,20F,1,2,global,3.11275,-11.51698,in_use,legacy_sas,,"2-Pei2025___.sas l. 188: ""valeur Recherche Géant globale de 2022""",
+2025,,20A,2,2,global,2.95065,-10.45929,in_use,legacy_sas,,"2-Pei2025___.sas l. 189: ""valeur Recherche Islande globale de 2019. Pas de Islande biométrie en 2022 A-S.S 2023""",
+2025,,20F,2,2,global,2.95065,-10.45929,in_use,legacy_sas,,"2-Pei2025___.sas l. 189: ""valeur Recherche Islande globale de 2019. Pas de Islande biométrie en 2022 A-S.S 2023""",
+2025,,19A,1,2,,3.01341,-11.26404,in_use,legacy_sas,,"2-Pei2025___.sas l. 194: ""Recherche 2006""",
+2025,,19A,2,2,,2.88547,-10.44993,in_use,legacy_sas,,"2-Pei2025___.sas l. 195: ""Recherche 2006""",
+,,20D,1,2,,3.25646,-12.22768,archived,legacy_sas,,"2-Pei2025___.sas l. 190, commented out: ""valeur de 2005""; years of use unknown",
+,,20D,2,2,,3.15727,-11.65355,archived,legacy_sas,,"2-Pei2025___.sas l. 191, commented out: ""valeur de 2005""; years of use unknown",
+,,18B,1,2,,3.01341,-11.26404,archived,legacy_sas,,"2-Pei2025___.sas l. 200, commented out: ""Recherche 2006 de la 19A""; for the 2022 sampling of 18B (no 18B relation)",
+,,18B,2,2,,2.88547,-10.44993,archived,legacy_sas,,"2-Pei2025___.sas l. 201, commented out: ""Recherche 2006 de la 19A""; for the 2022 sampling of 18B (no 18B relation)",
+,,16A1,1,2,,3.01341,-11.26404,archived,legacy_sas,,"2-Pei2025___.sas l. 205, commented out: ""Recherche 2006 de la 19A""; for the 2022 sampling of 16A1",
+,,16A1,2,2,,2.88547,-10.44993,archived,legacy_sas,,"2-Pei2025___.sas l. 206, commented out: ""Recherche 2006 de la 19A""; for the 2022 sampling of 16A1",
+2025,,16A2,2,3,,2.58,-8.99,in_use,legacy_sas,,3-Peq2025__t.sas l. 1306 (origin not given),
+2025,,16B,2,3,,2.58,-8.99,in_use,legacy_sas,,3-Peq2025__t.sas l. 1306 (origin not given),
+2025,,16C,2,3,,2.58,-8.99,in_use,legacy_sas,,3-Peq2025__t.sas l. 1306 (origin not given),
+2025,,16A1,2,3,,3.27,-12.285,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1307: ""Rech. 2002""",
+2025,,RSag,2,3,,3.27,-12.285,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1307: ""Rech. 2002""",
+2025,,17A1,2,3,,3.27,-12.285,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1307: ""Rech. 2002""",
+2025,,16D,2,3,Ext,3.09897,-11.23173,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1308: ""Recherche 2010 Extérieur"" (16E survey)",
+2025,,16E,2,3,Ext,3.09897,-11.23173,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1308: ""Recherche 2010 Extérieur"" (16E survey)",
+2025,,16F,2,3,C,2.96989,-10.55349,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1309: ""Recherche 2008 secteur C""",
+2025,,18A,2,3,,2.78316,-10.29289,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1315: ""ECHANTILLONNAGE COMMERCIAL SPÉCIAL AU DÉBARQUEMENT EN AOÛTET SEPTEMBRE 2016 P.G. 01/16"" (port sampling, not a survey)",
+2025,,19A,1,3,,3.01341,-11.26404,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1321: ""Recherche 2006""",
+2025,,18B1,1,3,,3.01341,-11.26404,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1321: ""Recherche 2006"" (19A relation: ""Pour 18B1 Géant on utilise la régression de 19A"")",
+2025,,19A,2,3,,2.88547,-10.44993,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1322: ""Recherche 2006""",
+2025,,20A,1,3,global,3.14212,-11.68637,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1328 (and 1607, by gisement): ""2022 Recherche Géant Globale""; differs from step 2",
+2025,,20F,1,3,global,3.14212,-11.68637,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1328 (and 1607, by gisement): ""2022 Recherche Géant Globale""; differs from step 2",
+2025,,20A,2,3,global,3.21191,-9.90759,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1330 (and 1609, by gisement): ""2021 Recherche Islande Globale. Pas de biométrie Islande en 2022 A-S.S 2023""; intercept suspect (64 g at 80 mm)",
+2025,,20F,2,3,global,3.21191,-9.90759,in_use,legacy_sas,,"3-Peq2025__t.sas l. 1330 (and 1609, by gisement): ""2021 Recherche Islande Globale. Pas de biométrie Islande en 2022 A-S.S 2023""; intercept suspect (64 g at 80 mm)",
+,,15,1,3,,2.97,-11.08,archived,legacy_sas,,"3-Peq2025__t.sas l. 1304, commented out (origin not given); years of use unknown",
+,,15,2,3,,2.88,-9.97,archived,legacy_sas,,"3-Peq2025__t.sas l. 1305, commented out (origin not given); years of use unknown",
+,,16G,2,3,,2.87,-10.35,archived,legacy_sas,,"3-Peq2025__t.sas l. 1311, commented out (origin not given); years of use unknown",
+,,16H,2,3,,2.16,-7.26,archived,legacy_sas,,"3-Peq2025__t.sas l. 1312, commented out (origin not given); years of use unknown",
+,,16I,2,3,,2.68,-9.21,archived,legacy_sas,,"3-Peq2025__t.sas l. 1313, commented out (origin not given); years of use unknown",
+,,17A2,2,3,,2.6188,-9.11158,archived,legacy_sas,,"3-Peq2025__t.sas l. 1317, commented out: ""Échantillonnage 2004""; years of use unknown",
+,,18B,2,3,,3.285595,-12.294637,archived,legacy_sas,,"3-Peq2025__t.sas l. 1318, commented out: ""Exploration 2004""; years of use unknown",
+,,18C,2,3,,3.285595,-12.294637,archived,legacy_sas,,"3-Peq2025__t.sas l. 1318, commented out: ""Exploration 2004""; years of use unknown",
+,,20C,1,3,Centre,3.16853,-11.8041,archived,legacy_sas,,"3-Peq2025__t.sas l. 1332, commented out: ""2008 rech. Centre""; years of use unknown",
+,,20A,1,3,Centre,3.02344,-11.19171,archived,legacy_sas,,"3-Peq2025__t.sas l. 1337, commented out: ""2005 rech."", applied by quad (secteur CENTRE: HC50-HC54, HD50-HD53, HB52, HB53); years of use unknown",
+,,20A,2,3,Centre,2.96982,-10.56082,archived,legacy_sas,,"3-Peq2025__t.sas l. 1340, commented out: ""2005 rech."", applied by quad (secteur CENTRE: HC50-HC54, HD50-HD53, HB52, HB53); years of use unknown",

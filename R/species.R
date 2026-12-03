@@ -37,47 +37,11 @@ prep_taille_detail <- function(detail, tows) {
   details
 }
 
-#' Read the length-weight relations valid in a year
-#'
-#' `params/length_weight.csv`: one row per zone and species, muscle weight (g)
-#' = exp(slope x log(length in mm) + intercept). The relations come from the
-#' research surveys (see `source`).
-#'
-#' @param year Year.
-#' @param root Project root.
-read_length_weight <- function(year, root = ".") {
-  file <- file.path(root, "params", "length_weight.csv")
-  lw <- utils::read.csv(file, colClasses = "character", na.strings = "", encoding = "UTF-8",
-                        strip.white = TRUE)
-  for (column in c("valid_from", "valid_to")) lw[[column]] <- as.numeric(lw[[column]])
-  lw <- valid_in(lw, year)
-  if (nrow(lw) == 0) {
-    stop("No length-weight relation valid in ", year, " in ", file, call. = FALSE)
-  }
-  lw$esp <- suppressWarnings(as.integer(lw$esp))
-  lw$slope <- suppressWarnings(as.numeric(lw$slope))
-  lw$intercept <- suppressWarnings(as.numeric(lw$intercept))
-  problems <- character(0)
-  bad <- is.na(lw$zone) | is.na(lw$esp) | is.na(lw$slope) | is.na(lw$intercept)
-  if (any(bad)) {
-    problems <- c(problems, paste0("zone, esp, slope and intercept needed on every row (row(s) ",
-                                   paste(which(bad), collapse = ", "), ")"))
-  }
-  key <- paste(lw$zone, lw$esp)
-  if (anyDuplicated(key)) {
-    problems <- c(problems, paste0("zone and esp given twice: ",
-                                   paste(unique(key[duplicated(key)]), collapse = ", ")))
-  }
-  if (length(problems) > 0) {
-    stop(file, " (", year, "):\n  ", paste(problems, collapse = "\n  "), call. = FALSE)
-  }
-  lw
-}
-
 #' Muscle weight of the measured scallops (SAS step 2)
 #'
-#' Keeps the length records of the zones that have a length-weight relation in
-#' `params/length_weight.csv` (2025: 19A, 20A, 20F, as SAS `if zone in(...)`)
+#' Keeps the length records of the zones that have a step 2 length-weight
+#' relation in use (`params/length_weight.csv`, see [read_length_weight()];
+#' 2025: 19A, 20A, 20F, as SAS `if zone in(...)`)
 #' and a length, and adds:
 #' - `poids_est`: muscle weight of one scallop of that length (g), from the
 #'   relation of its zone and species (SAS `poids`);
@@ -88,7 +52,7 @@ read_length_weight <- function(year, root = ".") {
 #' @param details Length records (from [prep_taille_detail()]).
 #' @param cfg Configuration from [load_config()].
 add_muscle_weight <- function(details, cfg) {
-  lw <- read_length_weight(cfg$year, cfg$root)
+  lw <- read_length_weight(cfg, step = 2)
   details <- details[details$zone %in% lw$zone & !is.na(details$taille), ]
   i <- match(paste(details$zone, details$esp), paste(lw$zone, lw$esp))
   details$poids_est <- exp(log(details$taille) * lw$slope[i] + lw$intercept[i])

@@ -1,3 +1,5 @@
+lw_header <- "valid_from,valid_to,zone,esp,step,s_zone,slope,intercept,status,origin,fit_id,source,updated"
+
 local_params <- function(lines) {
   root <- withr::local_tempdir(.local_envir = parent.frame())
   dir.create(file.path(root, "params"))
@@ -31,28 +33,22 @@ test_that("a length record that disagrees with its header gives a warning", {
 })
 
 test_that("muscle weight from the length-weight relation of the zone and species", {
-  cfg <- local_params(c("valid_from,valid_to,zone,esp,slope,intercept,source",
-                        "2025,,20A,1,3,-11,a", "2025,,20A,2,2.9,-10,b", "2020,2024,16A1,1,3,-11,old"))
+  cfg <- local_params(c(lw_header,
+                        "2025,,20A,1,2,,3,-11,in_use,legacy_sas,,a,", "2025,,20A,2,,,2.9,-10,in_use,legacy_sas,,b,",
+                        "2020,2024,16A1,1,2,,3,-11,in_use,legacy_sas,,old,",
+                        "2025,,16A1,1,3,,3,-11,in_use,legacy_sas,,step 3,"))
   out <- suppressMessages(add_muscle_weight(prep_taille_detail(detail, tows), cfg))
-  expect_equal(out$line, c(2L, 3L, 5L))                  # 16A1: no relation valid in 2025
+  expect_equal(out$line, c(2L, 3L, 5L))                  # 16A1: no step 2 relation in 2025
   expect_equal(out$poids_est, exp(c(3 * log(100) - 11, 3 * log(110) - 11, 2.9 * log(60) - 10)))
   expect_equal(out$pds_tot, out$poids_est * c(2, 3, 4))
 })
 
 test_that("a species without a relation gives a warning and no weight", {
-  cfg <- local_params(c("valid_from,valid_to,zone,esp,slope,intercept,source",
-                        "2025,,20A,1,3,-11,a"))
+  cfg <- local_params(c(lw_header,
+                        "2025,,20A,1,2,,3,-11,in_use,legacy_sas,,a,"))
   expect_warning(out <- suppressMessages(add_muscle_weight(prep_taille_detail(detail, tows), cfg)),
                  "20A esp 2")
   expect_true(is.na(out$pds_tot[3]))
-})
-
-test_that("length-weight file problems stop the run", {
-  cfg <- local_params(c("valid_from,valid_to,zone,esp,slope,intercept,source",
-                        "2025,,20A,1,3,-11,a", "2025,,20A,1,3.1,-11,dup", "2025,,20F,1,,-11,"))
-  expect_error(read_length_weight(2025, cfg$root), "given twice: 20A 1")
-  expect_error(read_length_weight(2025, cfg$root), "row\\(s\\) 3")
-  expect_error(read_length_weight(2019, cfg$root), "No length-weight relation")
 })
 
 test_that("species tables: sums and proportions within the group", {

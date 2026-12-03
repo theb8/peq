@@ -3,7 +3,8 @@
 Rewrite in R of the legacy SAS processing of the **commercial scallop (pétoncle) sampling**
 (`~/projects/Commercial/Echantillonnage`): **at-sea sampling** (`petflq*.dat`, individual shell length, *taille*)
 and **port sampling** (`petfpq*.dat`, individual muscle weight, *poids*).
-This file is the handoff from the design discussion (2026-09-22/23).
+This file is the handoff from the design discussion (2026-09-22/23). Current state: see `NEXT.md`; working
+rules: `CLAUDE.md`.
 
 ## Principles
 
@@ -39,7 +40,7 @@ peq/
 │   ├── gisement_rules.csv
 │   ├── zone_rules.csv
 │   ├── zone_journ_rules.csv
-│   ├── length_weight.csv
+│   ├── length_weight.csv     # every length-weight relation (legacy SAS + survey fits), see below
 │   ├── code_lists.csv
 │   └── field_names.csv      # SAS field name → descriptive name, French label, unit
 ├── years/<year>/             # only what is truly specific to one year
@@ -49,8 +50,9 @@ peq/
 │   └── corrections.csv
 ├── R/
 │   ├── config.R  layouts.R  read.R  landings.R  rules.R  corrections.R
-│   ├── prep.R  distance.R  estimate.R  species.R  sizefreq.R  weightfreq.R
+│   ├── prep.R  distance.R  estimate.R  species.R  length_weight.R  sizefreq.R  weightfreq.R
 │   ├── export.R  manifest.R
+├── survey_export/            # write_lw_fits.R: to copy into the survey programs
 ├── tests/                    # testthat: unit tests for engines + parity tests vs legacy outputs
 └── outputs/<year>/           # git-ignored; CSVs + manifest.yml + corrections_applied.csv
 ```
@@ -197,7 +199,7 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
 - Length records (`prep_taille_detail()`): detail records joined to their tow (step 1 `tows`: zone after zone rules,
   gisement). `esp`, `no_ech`, `date` come from the header as in SAS; a warning lists details that disagree (none in
   2025).
-- Muscle weight (`add_muscle_weight()`): `params/length_weight.csv` (zone × esp, valid_from/valid_to, source):
+- Muscle weight (`add_muscle_weight()`): step 2 relations of `params/length_weight.csv` (see Length-weight relations in peq):
   `poids_est` = exp(slope × log(taille) + intercept) g (SAS `poids`, renamed: `poids` is the port weight class),
   `pds_tot` = `poids_est` × `nb_vif`. Zones kept = zones of the file (2025: 19A, 20A, 20F, = SAS `if zone in(...)`).
   2025 relations: 20A/20F giant 2022, Iceland 2019; 19A 2006 (commented 18B/16A1 relations not ported).
@@ -287,6 +289,79 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
   the monthly landings (typed sums in SAS; `Répartition_mensuelle_…xlsx` is not the landings) and the species split
   ratios (typed, source not recorded). See open questions.
 
+### Step 3 weighting by landings (not ported yet; notes from reading `3-Peq2025__t.sas`)
+- Frequencies `frq`: live scallops by esp × zone × mois × taille (`proc freq ... weight nb_vif`; 20A/20F also by quad,
+  which changes nothing since the computation is linear). Zones 15 and 18C are left out (no weighting).
+- Per size class: `pds_clas` (kg) = count × w(taille) / 1000, w = muscle weight (g) from the step 3 length-weight
+  relation of the zone and species; `pds_tot` = Σ pds_clas by esp × zone × mois;
+  `n_taille` = deb_mois × (pds_clas / pds_tot) / (pds_clas / count) = **deb_mois × count / pds_tot**;
+  `n_annee` = Σ n_taille over the months, by esp × zone × taille (number of scallops landed per size class).
+  Months without `deb_mois` give nothing.
+- Step 3 length-weight relations (slope / intercept, natural log, g): 16A2/16B/16C esp 2: 2.58 / −8.99;
+  16A1/RSag/17A1 esp 2: 3.27 / −12.285 (research 2002); 16D/16E esp 2: 3.09897 / −11.23173 (research 2010,
+  exterior); 16F esp 2: 2.96989 / −10.55349 (research 2008, sector C); 18A esp 2: 2.78316 / −10.29289 (commercial
+  sampling 2016); 19A and 18B1 esp 1: 3.01341 / −11.26404, 19A esp 2: 2.88547 / −10.44993 (research 2006);
+  20A/20F esp 1: 3.14212 / −11.68637 ("2022 global"), esp 2: 3.21191 / −9.90759 ("2021 global"; intercept suspect:
+  ~64 g at 80 mm, more than a 100 mm giant). Step 2 uses other values for 20A (see Species proportions).
+- 2025 landings typed in SAS (kg muscle, `deb_mois` by sampled month):
+  - 16A1 (no species condition, so any species): June 1036 ("à valider"), July 578.313.
+  - 20A esp 1: March 36495 × 0.9984; April 18737 × 1; June (271 + 3297 + 6416) × 0.9788 ("mai-juin-juillet").
+    esp 2: × 0.0016, × 0, × 0.0211 (0.9788 + 0.0211 = 0.9999).
+  - The ratios do not come from step 2 (step 2 March: 0.9998 giant by weight); the comment points to `Pei2025.lst`
+    and `Deb_annee_zone_mois.xlsx` (not in the archive).
+- Output `Peq2025__t.out` (also `Peq2025_t(pond).xlsx`): `esp zone taille n_annee`, fixed columns (esp 1, zone 4–7,
+  taille 10–14, n_annee 18–26), zeros filled for esp 2 in 16A1/19A/20A (1–140 mm) and esp 1 in 18B1/19A/20A
+  (5–180 mm). 2025 totals: 20A esp 1 = 2 966 382, 16A1 esp 2 = 186 475, 20A esp 2 = 2 312.
+- By gisement (zones 19A/20A; Dix-milles, Chaine-Pas, Ouest, Est; same formula, 20A relations): Chaine-Pas esp 1
+  March (4562 + 2643) × 0.9965 ("mars-avril"), June (2762 + 2183) × 0.9788 ("juin juillet"), esp 2 × 0.0035,
+  × 0.02116; Dix-milles esp 1 March (31144 + 11065) × 1, April (270 + 200 + 3494) × 1 (comment "juin et juillet",
+  three numbers: month attribution unclear); Est esp 1 April 5028. Cross-check: Chaine-Pas + Dix-milles + Est =
+  35 706 in March (zone 36 495) and 18 736 in April (zone 18 737). Output only `Freq_gis_2025(t).xlsx`
+  (esp 2 1–150 mm, esp 1 5–180 mm); reading it needs an xlsx reader (no package yet: discuss).
+
+### Length-weight relations: where they come from (survey programs, `claude_context/survey_*`)
+- Legacy survey SAS (`survey_legacy/Pri23___.sas` Îles, `Irm23_16E.sas` Minganie): `proc reg outest=estimes`
+  by species × zone and `outest=estimes2` by species (global 20A). Both are temporary WORK datasets used only to
+  fill missing muscle weights in the survey; the coefficients appear only in the printed listing. The commercial
+  programs' values were copied by hand.
+- New survey R (`survey_new/`, A. Théberge): `build_biometry_from_survey_data.R` builds all biometry (1998+) into
+  `S:/Petoncle/Recherche/Mission/BaseDonnées/Biometrie_Petoncle_releve.Rdata` (`bio_pet`: annee, zone, s_zone
+  Centre/Ouest, espece, taille, pds_musc…). `write_survey()` (`Fonction_rech.R`, `reg_ml()`) fits
+  `lm(log(pds_musc) ~ log(taille))` by zone × sub-zone × species (all the zone only if the sub-zone has no data,
+  so no 20A "global" fit) and writes class.1000 / d / debfin / global CSVs: **coefficients not exported**.
+- Built (2026-12-03), see next section.
+
+### Length-weight relations in peq (`R/length_weight.R`, `params/length_weight.csv`)
+- `params/length_weight.csv` keeps **every relation ever used**, one row each:
+  `valid_from, valid_to, zone, esp, step, s_zone, slope, intercept, status, origin, fit_id, source, updated`.
+  - `origin`: `legacy_sas` (copied from the SAS programs, values not explained, `source` = program, line and SAS
+    comment) or `survey_fit` (a fit of the survey export, named by `fit_id`).
+  - `status`: `in_use` or `archived`. Archived rows are never used; they keep the years they applied to when known
+    (blank = unknown; blank validity is harmless on an archived row). Legacy rows are never deleted, even when a
+    survey fit replaces them: switching = `archived` on the old row, `in_use` on the new one.
+  - `step`: 2, 3 or blank (both). Needed because SAS steps 2 and 3 use different 20A relations in 2025.
+  - `s_zone`: part of the survey zone the fit comes from (Centre, Ouest, Ext, global…), for information.
+- `read_length_weight(cfg, step)`: rows `in_use`, valid in the year, for that step; exactly one per zone × esp,
+  else the run stops. Step 2 keeps the zones that have a step 2 relation (2025: 19A, 20A, 20F).
+- 2025 content: all relations of `2-Pei2025___.sas` (l. 188–206) and `3-Peq2025__t.sas` (l. 1304–1340) as
+  `legacy_sas`: the active ones `in_use` from 2025 (earlier years to fill when rebuilt), the commented-out ones
+  `archived` (15, 16G/H/I, 17A2, 18B/18C 2004, 20C 2008, 20D 2005, 20A Centre 2005 by quad, 18B/16A1 2022).
+- **Survey export** (`survey_export/write_lw_fits.R`, to copy into the survey programs, base R):
+  `write_lw_fits(bio_pet, annee, out_dir)` writes `lw_fits_<annee>.csv`, one row per fit for every zone × species
+  with biometry that year: one per sub-zone and one `global` (whole zone). Columns: `fit_id`
+  (`<annee>_<zone>_<s_zone|global>_<G|I>`), `annee, zone, s_zone, espece, esp, intercept, slope, n, n_dropped, r2,
+  sigma, taille_min, taille_max, fit_date`. Same model as `write_survey()` (`lm(log(pds_musc) ~ log(taille))`); a
+  sub-zone fit equals `write_survey()`'s for that year. Differences: no fallback to another year or to the whole
+  zone, weights/lengths ≤ 0 left out (`n_dropped`), at least 10 individuals. Rerunning a year overwrites its file.
+- **Bridge**: the folder of the exports is `PEQ_SURVEY_FITS` (`.Renviron`) or `survey_fits` (`config.yml`); needed
+  only once a `survey_fit` row exists. Every run checks its `survey_fit` rows: `fit_id` present in the export, same
+  species, slope and intercept within 1e-5 (`lw_tolerance`), else it stops (fail loudly). `check_length_weight(cfg)`
+  checks every `survey_fit` row of the file. After a reviewed refit, `update_length_weight(cfg, fit_ids, reason)`
+  overwrites slope/intercept of every row of those fits (decision: rebuilt years use the refit) and writes
+  date, reason, author in `updated`; git keeps the old values. Legacy rows are never changed by it.
+- No checksum of the export in `sources.yml`: the value check is stronger, and the export lives outside the
+  input root.
+
 ## Open questions (to revisit as more years are added)
 Differences with SAS kept on purpose for now; no effect on 2025. Decide once older years show whether they matter.
 - **20A and 20F: separate or pooled in step 2.** SAS pools them in its "Zone 20A" tables (`where zone in("20A","20F")`);
@@ -301,8 +376,9 @@ Differences with SAS kept on purpose for now; no effect on 2025. Decide once old
 - **Zone recoding differs between steps.** Step 1: 16A → 16A1 (GX03/GX04) / 16A2, 17A → 17A1 / 17A2, 18B → 18B1.
   Step 3 (`combine`): only 16A + GX04 → 16A1 (16A + GX03 stays 16A), 17A kept, 18B → 18B1 / 18B2 by quad. peq uses
   the step 1 zones everywhere; no 2025 effect (16A GX04, 20A). The zone check flags an 18B tow in an 18B2 quad.
-- **Length-weight relations (step 3), landings and species split for the weighting**: see the step 3 section;
-  survey relations to be exported by the survey scripts (`write_survey()`) and checked by peq.
+- **Landings and species split for the weighting**: see the step 3 section. Length-weight: the 2025 SAS values are
+  in `params/length_weight.csv`; which survey fit replaces which legacy relation (survey year, sub-zone or global,
+  one relation for both steps?) is still to decide once the survey export exists.
 
 ## Plan
 1. Scaffold: `DESCRIPTION`, renv, `config.yml`, `.gitignore` (`outputs/`, `renv/library/`, `_targets/`), `main.R`.
@@ -314,8 +390,11 @@ Differences with SAS kept on purpose for now; no effect on 2025. Decide once old
 7. Then steps 2 (**done**) → 3 (unweighted part **done**; weighting pending) → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
 
 ## Environment notes
-- Claude Code sandbox: writes allowed only in the working directory → launch Claude from `~/projects/peq`;
-  `Commercial` is then read-only (desired). `~/projects/Commercial` is owned by `nobody`, so a session whose working
-  directory is inside it cannot start the sandbox.
-- `~/.claude/settings.json`: `sandbox.excludedCommands: ["git"]`, network allow `*.r-project.org` (not yet verified working).
-- To verify in the new session: CRAN reachable, `git` works, git `user.name`/`user.email` set for commits.
+- WSL2 (Ubuntu), R 4.5.2, renv with the project library in `renv/library`; `.Renviron` (git-ignored, see
+  `.Renviron.example`) sets `PEQ_INPUT_ROOT`, the renv paths (`RENV_PATHS_*`, no cache) and `TZ` for the Claude Code
+  sandbox. System libraries installed: libuv1-dev (fs), GDAL/GEOS/PROJ/udunits (sf, lwgeom).
+- Commands needing `sudo` cannot be run by Claude: the user runs them in their own terminal.
+- Claude Code sandbox: writes allowed only in the working directory (and the temp folder) → launch Claude from
+  `~/projects/peq`; `Commercial` is then read-only (desired).
+- The team runs peq on Windows with the data on the `S:` network drive (`PEQ_INPUT_ROOT`); file name case and CRLF
+  line endings are handled by `check_sources()`.

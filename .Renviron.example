@@ -6,6 +6,10 @@
 # config.yml; leave unset if the archive is at ~/projects/Commercial.
 PEQ_INPUT_ROOT=~/projects/Commercial
 
+# Folder of the survey length-weight fits (lw_fits_<annee>.csv). Overrides
+# survey_fits in config.yml; needed once params/length_weight.csv has survey_fit rows.
+# PEQ_SURVEY_FITS=S:/Petoncle/Recherche/Mission/Output_R/lw_fits
+
 # --- Only if R cannot write outside this folder (e.g. Claude Code sandbox) ---
 
 # Keep renv's root (source downloads, metadata) and library inside the project,

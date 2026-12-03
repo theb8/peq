@@ -103,9 +103,10 @@ write_estimates(cpue, maps, cfg)
 
 
 # ---- 11. Proportion of the two species (SAS step 2) -------------------------
-# In the zones of params/length_weight.csv (2025: 19A, 20A, 20F), the muscle
-# weight of each measured scallop is estimated from its length (length-weight
-# relation of the research surveys). Then the number and muscle weight of each
+# In the zones with a step 2 relation in params/length_weight.csv (2025: 19A,
+# 20A, 20F), the muscle weight of each measured scallop is estimated from its
+# length (length-weight relation; status in_use rows only). If the run stops
+# because a survey fit changed, see update_length_weight() in R/length_weight.R. Then the number and muscle weight of each
 # species, and its proportion, by zone and month; zone, month and quad; zone,
 # gisement and month. Writes especes_*.csv in outputs/<year>/.
 # details = all length records of the year; weights = those with a muscle weight.

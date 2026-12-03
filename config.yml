@@ -4,6 +4,12 @@
 # Default location; override per machine with PEQ_INPUT_ROOT (see .Renviron.example).
 input_root: ~/projects/Commercial
 
+# Folder of the length-weight fits exported by the research survey scripts
+# (lw_fits_<annee>.csv, survey_export/write_lw_fits.R). Needed only when
+# params/length_weight.csv has survey_fit rows. Override per machine with
+# PEQ_SURVEY_FITS (see .Renviron.example).
+survey_fits:
+
 # Outputs are written to <output_dir>/<year>/ (git-ignored).
 output_dir: outputs
 

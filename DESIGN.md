@@ -354,7 +354,9 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
   sub-zone fit equals `write_survey()`'s for that year. Differences: no fallback to another year or to the whole
   zone, weights/lengths ≤ 0 left out (`n_dropped`), at least 10 individuals. Rerunning a year overwrites its file.
 - **Bridge**: the folder of the exports is `PEQ_SURVEY_FITS` (`.Renviron`) or `survey_fits` (`config.yml`); needed
-  only once a `survey_fit` row exists. Every run checks its `survey_fit` rows: `fit_id` present in the export, same
+  only once a `survey_fit` row exists. Every `lw_fits_*.csv` in it **and its subfolders** is read, so it can be the
+  top of the survey tree (`Output_R/<region>/<zone>/<year>/lw_fits_<annee>_<zone>.csv`); a `fit_id` found in two
+  files (e.g. a stale copy) stops the run, naming both paths. Every run checks its `survey_fit` rows: `fit_id` present in the export, same
   species, slope and intercept within 1e-5 (`lw_tolerance`), else it stops (fail loudly). `check_length_weight(cfg)`
   checks every `survey_fit` row of the file. After a reviewed refit, `update_length_weight(cfg, fit_ids, reason)`
   overwrites slope/intercept of every row of those fits (decision: rebuilt years use the refit) and writes

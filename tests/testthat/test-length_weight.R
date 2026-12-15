@@ -1,7 +1,7 @@
 header <- "valid_from,valid_to,zone,esp,step,s_zone,slope,intercept,status,origin,fit_id,source,updated"
 
 # Throwaway project: params/length_weight.csv from `lines`, survey fit files from `fits`
-# (list of data frames named by file).
+# (list of data frames named by path relative to the fit folder, subfolders allowed).
 lw_project <- function(lines, fits = NULL, env = parent.frame()) {
   root <- withr::local_tempdir(.local_envir = env)
   dir.create(file.path(root, "params"))
@@ -9,6 +9,7 @@ lw_project <- function(lines, fits = NULL, env = parent.frame()) {
   fit_dir <- file.path(root, "fits")
   dir.create(fit_dir)
   for (name in names(fits)) {
+    dir.create(dirname(file.path(fit_dir, name)), recursive = TRUE, showWarnings = FALSE)
     utils::write.csv(fits[[name]], file.path(fit_dir, name), row.names = FALSE)
   }
   withr::local_envvar(PEQ_SURVEY_FITS = "", .local_envir = env)
@@ -67,6 +68,14 @@ test_that("survey_fit rows are checked against the survey export", {
 
   cfg <- lw_project(ok, list(lw_fits_2022.csv = fit_2022, lw_fits_2022b.csv = fit_2022))
   expect_error(read_length_weight(cfg, 2), "more than once")
+
+  # nested tree as on S: (Output_R/<region>/<zone>/<year>/): found in subfolders
+  cfg <- lw_project(ok, list(`Iles/20A/2022/lw_fits_2022_20A.csv` = fit_2022))
+  expect_equal(nrow(read_length_weight(cfg, 2)), 1)
+  # a stale copy in another subfolder is a duplicate fit_id, reported with its path
+  cfg <- lw_project(ok, list(`Iles/20A/2022/lw_fits_2022_20A.csv` = fit_2022,
+                             `old/lw_fits_2022_20A.csv` = fit_2022))
+  expect_error(read_length_weight(cfg, 2), "old/lw_fits_2022_20A.csv")
 
   cfg <- lw_project(ok)
   cfg$survey_fits <- NULL

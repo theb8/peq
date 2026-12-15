@@ -6,9 +6,10 @@
 # config.yml; leave unset if the archive is at ~/projects/Commercial.
 PEQ_INPUT_ROOT=~/projects/Commercial
 
-# Folder of the survey length-weight fits (lw_fits_<annee>.csv). Overrides
-# survey_fits in config.yml; needed once params/length_weight.csv has survey_fit rows.
-# PEQ_SURVEY_FITS=S:/Petoncle/Recherche/Mission/Output_R/lw_fits
+# Folder of the survey length-weight fits (lw_fits_*.csv, subfolders searched,
+# e.g. Output_R/Cotenord/16E/2025/lw_fits_2025_16E.csv). Overrides survey_fits
+# in config.yml; needed once params/length_weight.csv has survey_fit rows.
+# PEQ_SURVEY_FITS=S:/Petoncle/Recherche/Mission/Output_R
 
 # --- Only if R cannot write outside this folder (e.g. Claude Code sandbox) ---
 

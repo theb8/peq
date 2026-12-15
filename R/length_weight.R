@@ -109,27 +109,29 @@ survey_fits_dir <- function(cfg) {
 
 #' Read the survey fit exports
 #'
-#' All `lw_fits_*.csv` files of the folder (one per survey year, written by
+#' All `lw_fits_*.csv` files of the folder and its subfolders (e.g. one per
+#' survey year and zone under `Output_R/<region>/<zone>/<year>/`, written by
 #' `write_lw_fits()` in `survey_export/write_lw_fits.R`). A `fit_id` given twice
-#' stops the run.
+#' (e.g. a stale copy in another subfolder) stops the run.
 #'
 #' @param dir Folder (from [survey_fits_dir()]).
 read_survey_fits <- function(dir) {
   if (is.na(dir) || !dir.exists(dir)) {
     stop("Survey fit folder not found: ", dir, ".\n",
          "Set PEQ_SURVEY_FITS in .Renviron (or survey_fits in config.yml) to the folder ",
-         "of the lw_fits_<annee>.csv files.", call. = FALSE)
+         "that holds the lw_fits_*.csv files (subfolders are searched).", call. = FALSE)
   }
-  files <- list.files(dir, pattern = "^lw_fits_.*\\.csv$", full.names = TRUE, ignore.case = TRUE)
-  if (length(files) == 0) stop("No lw_fits_*.csv file in ", dir, call. = FALSE)
-  fits <- do.call(rbind, lapply(files, function(f) {
+  rel <- list.files(dir, pattern = "^lw_fits_.*\\.csv$", ignore.case = TRUE, recursive = TRUE)
+  if (length(rel) == 0) stop("No lw_fits_*.csv file in ", dir, " or its subfolders", call. = FALSE)
+  fits <- do.call(rbind, lapply(rel, function(r) {
+    f <- file.path(dir, r)
     x <- utils::read.csv(f, colClasses = "character", na.strings = "", encoding = "UTF-8",
                          strip.white = TRUE)
     missing <- setdiff(lw_fit_columns, names(x))
     if (length(missing) > 0) {
       stop(f, ": missing column(s) ", paste(missing, collapse = ", "), call. = FALSE)
     }
-    data.frame(x[lw_fit_columns], fit_file = basename(f))
+    data.frame(x[lw_fit_columns], fit_file = r)
   }))
   fits$esp <- suppressWarnings(as.integer(fits$esp))
   fits$slope <- suppressWarnings(as.numeric(fits$slope))

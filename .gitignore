@@ -34,6 +34,4 @@ claude_context/
 CLAUDE.md
 NEXT.md
 ZIFF
-
-# survey fit exports (copies for testing; the real ones live on S:)
-survey_export/lw_fits_*.csv
+survey_export

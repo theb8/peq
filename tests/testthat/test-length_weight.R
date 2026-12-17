@@ -109,32 +109,6 @@ test_that("update_length_weight copies the refit into every row of that fit only
   expect_error(check_length_weight(cfg), "2022_20A_global_G")  # other fit untouched
 })
 
-test_that("the survey export fits each sub-zone and the whole zone", {
-  env <- new.env()
-  sys.source(test_path("..", "..", "survey_export", "write_lw_fits.R"), envir = env)
-  set.seed(1)
-  n <- 60
-  taille <- runif(n, 40, 140)
-  bio_pet <- data.frame(annee = 2022, zone = "20A", s_zone = rep(c("Centre", "Ouest"), each = n / 2),
-                        espece = "G", taille = taille,
-                        pds_musc = exp(-11.8 + 3.18 * log(taille) + rnorm(n, 0, 0.05)))
-  bio_pet <- rbind(bio_pet, transform(bio_pet[1:12, ], zone = "16F", s_zone = "NA", espece = "I"),
-                   transform(bio_pet[1, ], pds_musc = 0), transform(bio_pet[1, ], annee = 2021))
-  out_dir <- withr::local_tempdir()
-  fits <- suppressMessages(env$write_lw_fits(bio_pet, 2022, out_dir))
-  expect_equal(fits$fit_id, c("2022_16F_global_I", "2022_20A_global_G", "2022_20A_Centre_G",
-                              "2022_20A_Ouest_G"))
-  centre <- bio_pet[bio_pet$annee == 2022 & bio_pet$s_zone == "Centre" & bio_pet$pds_musc > 0, ]
-  expect_equal(fits$slope[3], unname(coef(lm(log(pds_musc) ~ log(taille), centre))[2]))
-  expect_equal(fits$n[2], n)
-  expect_equal(fits$n_dropped[2], 1)
-  expect_equal(fits$esp, c(2L, 1L, 1L, 1L))
-
-  # peq reads the file it wrote, at full precision
-  read <- read_survey_fits(out_dir)
-  expect_equal(read$intercept, fits$intercept)
-})
-
 test_that("params/length_weight.csv: 2025 relations of steps 2 and 3", {
   cfg <- list(year = 2025, root = test_path("..", ".."))
   s2 <- read_length_weight(cfg, 2)

@@ -52,7 +52,6 @@ peq/
 │   ├── config.R  layouts.R  read.R  landings.R  rules.R  corrections.R
 │   ├── prep.R  distance.R  estimate.R  species.R  length_weight.R  sizefreq.R  weightfreq.R
 │   ├── export.R  manifest.R
-├── survey_export/            # write_lw_fits.R: to copy into the survey programs
 ├── tests/                    # testthat: unit tests for engines + parity tests vs legacy outputs
 └── outputs/<year>/           # git-ignored; CSVs + manifest.yml + corrections_applied.csv
 ```
@@ -408,9 +407,9 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
 - 2025 content: all relations of `2-Pei2025___.sas` (l. 188–206) and `3-Peq2025__t.sas` (l. 1304–1340) as
   `legacy_sas`: the active ones `in_use` from 2025 (earlier years to fill when rebuilt), the commented-out ones
   `archived` (15, 16G/H/I, 17A2, 18B/18C 2004, 20C 2008, 20D 2005, 20A Centre 2005 by quad, 18B/16A1 2022).
-- **Survey export** (`survey_export/write_lw_fits.R`, to copy into the survey programs, base R):
-  `write_lw_fits(bio_pet, annee, out_dir)` writes `lw_fits_<annee>.csv`, one row per fit for every zone × species
-  with biometry that year: one per sub-zone and one `global` (whole zone). Columns: `fit_id`
+- **Survey export**: the survey routine (research survey programs, outside peq) writes `lw_fits_*.csv`, one row
+  per fit for every zone × species with biometry that year: one per sub-zone and one `global` (whole zone). The
+  export code was drafted in peq, then integrated into the survey routine (2026-12; removed from peq). Columns: `fit_id`
   (`<annee>_<zone>_<s_zone|global>_<G|I>`), `annee, zone, s_zone, espece, esp, intercept, slope, n, n_dropped, r2,
   sigma, taille_min, taille_max, fit_date`. Same model as `write_survey()` (`lm(log(pds_musc) ~ log(taille))`); a
   sub-zone fit equals `write_survey()`'s for that year. Differences: no fallback to another year or to the whole
@@ -460,6 +459,10 @@ Differences with SAS kept on purpose for now; no effect on 2025. Decide once old
 - WSL2 (Ubuntu), R 4.5.2, renv with the project library in `renv/library`; `.Renviron` (git-ignored, see
   `.Renviron.example`) sets `PEQ_INPUT_ROOT`, the renv paths (`RENV_PATHS_*`, no cache) and `TZ` for the Claude Code
   sandbox. System libraries installed: libuv1-dev (fs), GDAL/GEOS/PROJ/udunits (sf, lwgeom).
+- External data kept inside the project folder on the development machine only, git-ignored: `ZIFF/` (ZIFF data
+  and scripts; `PEQ_ZIFF` → `ZIFF/Data`) and `survey_export/` (copies of the survey `lw_fits_*.csv`;
+  `PEQ_SURVEY_FITS` → `survey_export`). Other machines point these variables at the real folders outside peq
+  (`S:`).
 - Commands needing `sudo` cannot be run by Claude: the user runs them in their own terminal.
 - Claude Code sandbox: writes allowed only in the working directory (and the temp folder) → launch Claude from
   `~/projects/peq`; `Commercial` is then read-only (desired).

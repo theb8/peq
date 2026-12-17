@@ -3,7 +3,7 @@
 # params/length_weight.csv keeps every relation ever used, one row each:
 # - origin = legacy_sas: copied from the SAS programs (values not explained);
 # - origin = survey_fit: a fit exported by the research survey scripts
-#   (lw_fits_<annee>.csv, see survey_export/write_lw_fits.R), named by fit_id.
+#   (lw_fits_*.csv, written by the survey routine), named by fit_id.
 # Only status = in_use rows are used; archived rows are kept as a record.
 # step = 2 or 3 (SAS step that uses the relation), blank = both.
 
@@ -111,7 +111,7 @@ survey_fits_dir <- function(cfg) {
 #'
 #' All `lw_fits_*.csv` files of the folder and its subfolders (e.g. one per
 #' survey year and zone under `Output_R/<region>/<zone>/<year>/`, written by
-#' `write_lw_fits()` in `survey_export/write_lw_fits.R`). A `fit_id` given twice
+#' the survey routine). A `fit_id` given twice
 #' (e.g. a stale copy in another subfolder) stops the run.
 #'
 #' @param dir Folder (from [survey_fits_dir()]).

@@ -43,7 +43,6 @@ Nothing is corrected silently.
 | `years/<year>/` | what is specific to one year: raw file list, corrections, landings, pooling | [`years/README.md`](years/README.md) |
 | `outputs/<year>/` | results (git-ignored, rewritten at each run) | [`outputs/README.md`](outputs/README.md) |
 | `tests/testthat/` | unit tests and comparison with the legacy SAS outputs (parity) | |
-| `survey_export/` | `write_lw_fits.R`, to add to the research survey programs (length-weight fits) | |
 | `config.yml` | global settings: default folders, constants (shell → muscle factor 8.3, …) | |
 | `DESIGN.md` | design, decisions, differences with SAS, open questions | |
 

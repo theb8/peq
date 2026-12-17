@@ -103,3 +103,8 @@ cod_esp,code_esp_ziff,Code d'espèce ZIFF (612 = pétoncles; 617 = pétoncle d'I
 kg_muscle,pds_muscle_debarque,Poids de muscle débarqué (ZIFF; date de capture),kg
 n_records,n_enreg_ziff,Nombre d'enregistrements ZIFF,
 source,source,Source des débarquements,
+level,niveau,Niveau de pondération (zone; gisement),
+status,statut,"Utilisation du débarquement: sampled = mois échantillonné; pooled = regroupé avec un autre échantillon; excluded = exclu; zone not sampled = zone sans échantillon",
+sample_gisement,gisement_echantillon,Gisement de l'échantillon qui représente le débarquement,
+sample_mois,mois_echantillon,Mois de l'échantillon qui représente le débarquement,
+note,note,Note (years/<année>/pooling.csv),

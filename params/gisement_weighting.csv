@@ -1,0 +1,3 @@
+valid_from,valid_to,zone,note
+2025,,19A,"3-Peq2025__t.sas data gisem: if zone in (""19A"",""20A"") (weighting by gisement since 2007 for 20, 2019 for 19A)"
+2025,,20A,"3-Peq2025__t.sas data gisem: if zone in (""19A"",""20A"")"

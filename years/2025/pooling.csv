@@ -1,0 +1,13 @@
+level,zone,gisement,mois,action,sample_gisement,sample_mois,note
+zone,20A,,5,pool,,6,"SAS 3-Peq2025__t.sas l. 1261: (271+3297+6416) in June, ""Mai - Juin - Juillet"""
+zone,20A,,7,pool,,6,"SAS 3-Peq2025__t.sas l. 1261: (271+3297+6416) in June, ""Mai - Juin - Juillet"""
+gisement,20A,Chaine-Pas,4,pool,Chaine-Pas,3,"SAS l. 1540: (4562+2643) in March, ""mars-avril"""
+gisement,20A,Chaine-Pas,7,pool,Chaine-Pas,6,"SAS l. 1541: (2762+2183) in June, ""juin juillet"""
+gisement,20A,Dix-milles,4,pool,Dix-milles,3,"SAS l. 1557: (31144+11065) in March, although April is sampled"
+gisement,20A,Dix-milles,5,pool,Dix-milles,4,SAS l. 1558: (270+200+3494) in April (May-June-July)
+gisement,20A,Dix-milles,6,pool,Dix-milles,4,SAS l. 1558: (270+200+3494) in April (May-June-July)
+gisement,20A,Dix-milles,7,pool,Dix-milles,4,SAS l. 1558: (270+200+3494) in April (May-June-July)
+gisement,20A,Ouest,4,pool,Est,4,"No Ouest sample in 2025: SAS l. 1587 weights the April Ouest landings (5028, HC48) by the April Est sample (one tow, HD52)"
+gisement,20A,Ouest,3,exclude,,,No Ouest sample; not weighted in SAS 2025
+gisement,20A,Ouest,6,exclude,,,No Ouest sample; not weighted in SAS 2025
+gisement,20A,Ouest,7,exclude,,,No Ouest sample; not weighted in SAS 2025

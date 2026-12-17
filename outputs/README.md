@@ -47,8 +47,10 @@ The design and the choices behind each table are in `DESIGN.md`.
 | `mortalite_zone_nbpc_mois.csv` | species × zone × boat × month | step 3 listing |
 | `mortalite_gisement.csv` | species × gisement | step 3 listing |
 | `mortalite_trait.csv` | species × tow | step 3 listing |
+| **Step 3: landings used for the weighting** | | |
+| `debarquements.csv` | landing (zone × month, and zone × gisement × month) with the sample it weights | `deb_mois` typed in `data pond2` / `pondgis` |
 
-Not produced yet: the size frequencies weighted by the landings (SAS `Peq<year>__t.out`, `Freq_gis_<year>(t).xlsx`)
+Not produced yet: the size frequencies weighted by the landings (`debarquements.csv` gives the landings they will use; SAS `Peq<year>__t.out`, `Freq_gis_<year>(t).xlsx`)
 and step 4 (port sampling, muscle weights).
 
 ## Checks
@@ -141,6 +143,23 @@ the weighting by the landings.
 | `pourc_prerecrues` | pre-recruits / (pre-recruits + commercial) × 100; empty when the zone has no commercial size | % |
 
 `mortalite_trait.csv` is by tow (`no_trait`, with boat, day and month).
+
+## Step 3: landings (`debarquements.csv`)
+Monthly landings of `years/<year>/landings.csv` (from ZIFF: muscle weight by month of capture, zone and gisement
+from the peq rules), and the sample each one weights. Two levels: `niveau = zone` (all zones) and
+`niveau = gisement` (zones of `params/gisement_weighting.csv`, e.g. 19A, 20A).
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `niveau` | zone or gisement | |
+| `zone`, `gisement`, `mois` | the landing (`gisement` empty at zone level) | |
+| `pds_muscle_debarque` | muscle landed | kg |
+| `statut` | `sampled` (that month has samples), `pooled` (counted with another sample), `excluded` (not weighted), `zone not sampled` (no sample in the zone this year) | |
+| `gisement_echantillon`, `mois_echantillon` | sample the landing is counted with | |
+| `note` | why (from `years/<year>/pooling.csv`) | |
+
+Pooling and exclusions are chosen in `years/<year>/pooling.csv`. Landings of a zone with samples must be sampled,
+pooled or excluded (the run stops otherwise); zones without samples are only listed in a warning.
 
 ## Glossary of the grouping columns
 `zone` (fishing zone), `fond` (fishing ground, SAS `quad`), `gisement` (scallop bed, from

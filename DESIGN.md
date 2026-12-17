@@ -154,9 +154,23 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
   by hand with their `source`. ZIFF records without zone (boat 190000, dated 1 January) get zone `****` (zone rules).
 - Parity 2025: zone × month totals match the SAS typed values (20A March +180 kg, accepted); gisement sums within
   25 % (records near the Dix-milles / Chaine-Pas line move with the peq rules).
-- `pooling.csv`: which landing months are counted toward which sampled month:
-  `zone, esp, landing_mois, sample_mois, note`.
-- Check: every (zone, esp, month) with landings is either sampled or pooled into a sampled month; otherwise fail.
+- `years/<year>/pooling.csv` (`R/pooling.R`): which landings are counted with which sample, replacing the sums
+  typed in SAS (`data pond2` by zone, `data pondgis` by gisement):
+  `level, zone, gisement, mois, action, sample_gisement, sample_mois, note`. `level` = zone (zone × month) or
+  gisement (zone × gisement × month, zones of `params/gisement_weighting.csv`, versioned; 2025: 19A, 20A).
+  `action` = `pool` (counted with the sample of `sample_mois`, and `sample_gisement` at gisement level, which may
+  be another gisement) or `exclude` (not weighted). One row per landing month (no ranges). A row may send a
+  sampled month elsewhere (SAS 2025: Dix-milles April → March). Species-independent (same pooling for both
+  species, as SAS); the species split comes after.
+- `assign_landings()`: samples = zone × gisement × month with live scallops measured. Each landing is `sampled`,
+  `pooled`, `excluded` or `zone not sampled`. **Only zones with samples are checked** (decision 2026-12-17): a
+  landing of a sampled zone that is neither sampled nor in `pooling.csv` stops the run; a pooling row naming a
+  landing or a target sample that does not exist stops it too; zones without samples are listed in a warning
+  (SAS dropped them silently). `landings_by_sample()` gives SAS `deb_mois` before the species split. Output
+  `debarquements.csv`.
+- 2025 `pooling.csv` reproduces SAS: 20A May, July → June; Chaine-Pas April → March, July → June; Dix-milles
+  April → March, May–July → April; Ouest April → Est April (no Ouest sample); Ouest March, June, July excluded
+  (not weighted in SAS). Parity: `deb_mois` by zone and by gisement match (same tolerances as the landings).
 - Legacy equivalent: summed values typed into SAS, e.g. 2000 `17A2` esp 2:
   `when (06) deb_mois = 770.84+998.31+1233.61;` (probably May+June+July; source months were never recorded,
   must be matched against that year's Ziff monthly summary).

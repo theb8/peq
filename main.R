@@ -146,7 +146,16 @@ write_tables(sizes$mortality, cfg, "mortalite")
 #   import_landings(cfg)
 # The ZIFF folder is set by PEQ_ZIFF in .Renviron (see .Renviron.example). When
 # it can be reached, the run warns if landings.csv differs from the ZIFF file.
-# To look at the table: View(landings)
+# Then each landing is assigned to the sample it weights (zone and month; and
+# zone, gisement and month for the zones of params/gisement_weighting.csv).
+# Landings of a month without samples must be pooled with another month (or
+# another gisement) or excluded in years/<year>/pooling.csv, otherwise the
+# script stops and lists them. Zones without any sample are only listed in a
+# warning. Writes debarquements.csv in outputs/<year>/.
+# To look at the tables: View(landings), View(assigned)
 
 landings <- read_landings(cfg)
 check_landings(cfg, landings)
+pooling <- read_pooling(cfg)
+assigned <- assign_landings(landings, pooling, details, cfg)
+write_output(translate_names(assigned, read_field_names(cfg$root)), cfg, "debarquements.csv")

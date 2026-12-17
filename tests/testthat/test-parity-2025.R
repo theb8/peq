@@ -284,3 +284,34 @@ test_that("landings (years/2025/landings.csv, from ZIFF) match the values typed 
   expect_lt(abs(kg("20A", 4, c("Ouest", "Est")) - 5028), 1)
   expect_lt(kg("20A", 4, "Est"), 200)
 })
+
+test_that("landings by sample (pooling.csv) match the deb_mois typed in SAS step 3", {
+  # SAS data pond2 (by zone) and pondgis (by gisement), before the species
+  # split. Same accepted differences as the landings test above (20A March;
+  # records near the Dix-milles / Chaine-Pas line).
+  cfg <- load_config(2025, root = root)
+  raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
+  details <- prep_taille_detail(raw$taille$detail, prepared_tows())
+  a <- suppressWarnings(assign_landings(read_landings(cfg), read_pooling(cfg), details, cfg))
+  zone <- landings_by_sample(a, "zone")
+  gis <- landings_by_sample(a, "gisement")
+  kg <- function(x, zone, mois, gisement = NULL) {
+    keep <- x$zone == zone & x$mois == mois
+    if (!is.null(gisement)) keep <- keep & x$gisement == gisement
+    expect_equal(sum(keep), 1)
+    x$kg_muscle[keep]
+  }
+  expect_equal(nrow(zone), 5)
+  expect_lt(abs(kg(zone, "16A1", 6) - 1036), 1)
+  expect_lt(abs(kg(zone, "16A1", 7) - 578.313), 1e-3)
+  expect_equal(kg(zone, "20A", 3), 36495, tolerance = 0.01)
+  expect_lt(abs(kg(zone, "20A", 4) - 18737), 1)
+  expect_lt(abs(kg(zone, "20A", 6) - (271 + 3297 + 6416)), 1)
+
+  expect_equal(nrow(gis), 5)
+  expect_equal(kg(gis, "20A", 3, "Chaine-Pas"), 4562 + 2643, tolerance = 0.25)
+  expect_equal(kg(gis, "20A", 6, "Chaine-Pas"), 2762 + 2183, tolerance = 0.25)
+  expect_lt(abs(kg(gis, "20A", 3, "Dix-milles") - (31144 + 11065)), 5)
+  expect_equal(kg(gis, "20A", 4, "Dix-milles"), 270 + 200 + 3494, tolerance = 0.25)
+  expect_lt(abs(kg(gis, "20A", 4, "Est") - 5028), 1)  # Ouest April + Est April
+})

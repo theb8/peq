@@ -108,3 +108,9 @@ status,statut,"Utilisation du débarquement: sampled = mois échantillonné; poo
 sample_gisement,gisement_echantillon,Gisement de l'échantillon qui représente le débarquement,
 sample_mois,mois_echantillon,Mois de l'échantillon qui représente le débarquement,
 note,note,Note (years/<année>/pooling.csv),
+pds_ech_musc,pds_muscle_echantillon,Poids de muscle des pétoncles vivants mesurés de l'espèce (relation taille-poids de l'étape 3),kg
+pds_ech_musc_tot,pds_muscle_echantillon_total,Poids de muscle des pétoncles vivants mesurés (les deux espèces),kg
+deb_mois,deb_mois,Débarquements attribués à l'échantillon (toutes espèces),kg
+deb_esp,deb_esp,Débarquements attribués à l'espèce (deb_mois x prop_pds; + ZIFF 617 pour l'Islande),kg
+facteur,facteur,Facteur d'extrapolation: nombre débarqué par pétoncle mesuré,
+n_annee,n_annee,Nombre de pétoncles débarqués dans la classe de taille (somme des mois),

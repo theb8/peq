@@ -133,7 +133,7 @@ assign_landings <- function(landings, pooling, details, cfg) {
     by <- levels[[level]]$by
     l <- levels[[level]]$data
     if (nrow(l) == 0) next
-    l <- stats::aggregate(l["kg_muscle"], l[by], sum)
+    l <- stats::aggregate(l["kg_muscle"], l[c(by, "cod_esp")], sum)
     if (level == "zone") l$gisement <- ""
     key <- function(x, cols) do.call(paste, c(x[cols], sep = "|"))
     sample_key <- key(unique(samples[by]), by)
@@ -168,11 +168,12 @@ assign_landings <- function(landings, pooling, details, cfg) {
       problems <- c(problems, paste0(
         level, " landings of a sampled zone with no sample that month and no line in ",
         "pooling.csv (pool or exclude them): ",
-        paste0(do.call(paste, c(l[missing, by], sep = " ")), " (", round(l$kg_muscle[missing]),
-               " kg)", collapse = ", ")))
+        paste0(unique(do.call(paste, c(l[missing, by], sep = " "))), " (",
+               round(tapply(l$kg_muscle[missing], key(l[missing, ], by), sum)), " kg)",
+               collapse = ", ")))
     }
     l$level <- level
-    out[[level]] <- l[c("level", "zone", "gisement", "mois", "kg_muscle", "status",
+    out[[level]] <- l[c("level", "zone", "gisement", "mois", "cod_esp", "kg_muscle", "status",
                         "sample_gisement", "sample_mois", "note")]
   }
   if (length(problems) > 0) {
@@ -180,7 +181,7 @@ assign_landings <- function(landings, pooling, details, cfg) {
          call. = FALSE)
   }
   out <- do.call(rbind, out)
-  out <- out[order(out$level != "zone", out$zone, out$gisement, out$mois), ]
+  out <- out[order(out$level != "zone", out$zone, out$gisement, out$mois, out$cod_esp), ]
   rownames(out) <- NULL
 
   unsampled <- out[out$level == "zone" & out$status == "zone not sampled", ]
@@ -194,18 +195,25 @@ assign_landings <- function(landings, pooling, details, cfg) {
 
 #' Landings by sample
 #'
-#' Sums the landings assigned to each sample (status sampled or pooled): the
-#' monthly landings (SAS `deb_mois`, all species) of the weighting.
+#' Sums the landings assigned to each sample (status sampled or pooled), by
+#' ZIFF species code: the monthly landings (SAS `deb_mois`, before the species
+#' split) of the weighting.
 #'
 #' @param assigned Landings from [assign_landings()].
 #' @param level "zone" or "gisement".
 landings_by_sample <- function(assigned, level) {
   a <- assigned[assigned$level == level & assigned$status %in% c("sampled", "pooled"), ]
+  if (nrow(a) == 0) {
+    out <- data.frame(zone = character(0), gisement = character(0), mois = integer(0),
+                      cod_esp = integer(0), kg_muscle = numeric(0))
+    return(if (level == "zone") out[c("zone", "mois", "cod_esp", "kg_muscle")] else out)
+  }
   if (level == "zone") {
-    out <- stats::aggregate(a["kg_muscle"], list(zone = a$zone, mois = a$sample_mois), sum)
+    out <- stats::aggregate(a["kg_muscle"], list(zone = a$zone, mois = a$sample_mois,
+                                                 cod_esp = a$cod_esp), sum)
   } else {
     out <- stats::aggregate(a["kg_muscle"], list(zone = a$zone, gisement = a$sample_gisement,
-                                                 mois = a$sample_mois), sum)
+                                                 mois = a$sample_mois, cod_esp = a$cod_esp), sum)
   }
   out <- out[do.call(order, out[setdiff(names(out), "kg_muscle")]), , drop = FALSE]
   rownames(out) <- NULL

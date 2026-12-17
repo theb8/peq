@@ -49,9 +49,11 @@ The design and the choices behind each table are in `DESIGN.md`.
 | `mortalite_trait.csv` | species × tow | step 3 listing |
 | **Step 3: landings used for the weighting** | | |
 | `debarquements.csv` | landing (zone × month, and zone × gisement × month) with the sample it weights | `deb_mois` typed in `data pond2` / `pondgis` |
+| `ponderation_zone.csv` | species × zone × size class | `Peq<year>__t.out` |
+| `ponderation_gisement.csv` | species × zone × gisement × size class | `Freq_gis_<year>(t).xlsx` |
+| `ponderation_facteurs.csv` | sample (zone × month, or zone × gisement × month) × species | none (typed in SAS) |
 
-Not produced yet: the size frequencies weighted by the landings (`debarquements.csv` gives the landings they will use; SAS `Peq<year>__t.out`, `Freq_gis_<year>(t).xlsx`)
-and step 4 (port sampling, muscle weights).
+Not produced yet: step 4 (port sampling, muscle weights).
 
 ## Checks
 
@@ -160,6 +162,28 @@ from the peq rules), and the sample each one weights. Two levels: `niveau = zone
 
 Pooling and exclusions are chosen in `years/<year>/pooling.csv`. Landings of a zone with samples must be sampled,
 pooled or excluded (the run stops otherwise); zones without samples are only listed in a warning.
+
+## Step 3: size frequencies weighted by the landings (`ponderation_*.csv`)
+Number of scallops **landed** by size class: the live scallops measured in each sample are raised to the landings
+assigned to that sample (`debarquements.csv`). The muscle weight of each measured scallop comes from the step 3
+length-weight relation of its zone and species (`params/length_weight.csv`). The landings (both species together in
+ZIFF) are split between the species as the sample is, by muscle weight; landings declared as Iceland scallop in ZIFF
+(code 617) go to that species only.
+
+- `ponderation_zone.csv`, `ponderation_gisement.csv`: `n_annee`, number of scallops landed in the size class
+  (`taille`, mm), summed over the months. The gisement table covers the zones of `params/gisement_weighting.csv`.
+- `ponderation_facteurs.csv`, one row per sample and species:
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `niveau`, `zone`, `gisement`, `mois` | the sample (month of the sample, after pooling) | |
+| `nb_vivants` | live scallops measured | |
+| `pds_muscle_echantillon` | their muscle weight (length-weight relation) | kg |
+| `pds_muscle_echantillon_total` | muscle weight of the whole sample (both species) | kg |
+| `prop_poids` | share of the species in the sample, by muscle weight | 0–1 |
+| `deb_mois` | landings assigned to the sample (both species) | kg |
+| `deb_esp` | landings of the species: `deb_mois × prop_poids` (+ ZIFF 617 for Iceland scallop) | kg |
+| `facteur` | number landed per scallop measured: `deb_mois / pds_muscle_echantillon_total` (+ 617 part) | |
 
 ## Glossary of the grouping columns
 `zone` (fishing zone), `fond` (fishing ground, SAS `quad`), `gisement` (scallop bed, from

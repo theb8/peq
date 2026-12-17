@@ -44,7 +44,7 @@ test_that("landings are sampled, pooled or excluded; zones without samples give 
   expect_equal(landings_by_sample(a, "zone")$kg_muscle[1:3], c(10, 140, 30))
   expect_equal(landings_by_sample(a, "gisement"),
                data.frame(zone = "20A", gisement = c("Chaine-Pas", "Dix-milles"),
-                          mois = c(6L, 3L), kg_muscle = c(35, 140)))
+                          mois = c(6L, 3L), cod_esp = 612L, kg_muscle = c(35, 140)))
 })
 
 test_that("a landing of a sampled zone with no sample and no pooling line stops the run", {

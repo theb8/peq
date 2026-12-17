@@ -287,6 +287,12 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
 - `3-Peq2025__t.sas` part A computes `latd`/`longd` after `return` (never set) → gisements printed wrong (print only);
   `"Gk47"` in the z_journ list never matches.
 - Legacy files are Latin-1 with CRLF.
+- `3-Peq2025__t.sas` l. 1330 / 1609: the Iceland relation of 20A/20F (3.21191 / −9.90759, "2021 Recherche Islande
+  Globale") gives 124 g for a 98 mm Iceland scallop, eight times a 100 mm giant (16 g) and six times the step 2
+  Iceland relation (21 g). Probably a wrong intercept. SAS step 3 used it for the Iceland numbers landed in 20A.
+  peq (2026-12-17): both rows archived in `params/length_weight.csv`, step 3 uses the step 2 relation
+  (2.95065 / −10.45929) for 20A and 20F until a survey fit replaces it. To check in the survey biometry when the
+  fits exist; also check which relation SAS used in earlier years when they are rebuilt.
 
 ### Sizes of the at-sea samples (`R/sizefreq.R`, SAS step 3 `3-Peq2025__t.sas`, unweighted part)
 - Zone check (part A, `check_zone_journ()`): `params/zone_journ_rules.csv` gives the zone expected from the quad
@@ -309,12 +315,31 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
   missing): every HD50 header prints as Chaine-Pas, HC49/HD49 as Ouest. Print only; part B (`combine`) is correct.
 - Parity 2025: the four size tables (n_obs, sumwgt, mean, median within the 2 printed decimals; SAS min/max = all
   records, peq = live), boat × month counts, the three dead/pre-recruit tables and the per-tow tables.
-- **Pending: the weighting by landings** (`frq` → `n_annee`, `Peq2025__t.out`; by gisement → `Freq_gis_2025(t).xlsx`).
-  Needs: the length-weight relations of step 3 (differ from step 2 for 20A; Iceland intercept −9.90759 suspicious),
-  the monthly landings (typed sums in SAS; `Répartition_mensuelle_…xlsx` is not the landings) and the species split
-  ratios (typed, source not recorded). See open questions.
+- Weighting by the landings: see the next section.
 
-### Step 3 weighting by landings (not ported yet; notes from reading `3-Peq2025__t.sas`)
+### Step 3 weighting by landings in peq (`R/weighting.R`, `weight_sizes()`)
+- Per sample (zone × month; zone × gisement × month for `params/gisement_weighting.csv`) and the landings assigned
+  to it (`assign_landings()`, `landings_by_sample()`): `pds_clas` = `nb_vif` × w(taille) / 1000 (step 3 relation);
+  `facteur` = `deb_612` / `pds_ech_musc_tot` (+ `deb_617` / `pds_ech_musc` for esp 2); `n_taille` = `nb_vif` ×
+  `facteur`; `n_annee` = Σ months. Same result as SAS (`deb_mois(esp) × count / pds_tot(esp)`) when
+  `deb_mois(esp)` = landings × the sample's species share by muscle weight: **the species split is implicit, no
+  typed ratio** (decision 2026-12-17). ZIFF 617 (declared Iceland) goes to esp 2 only; 617 landings with no
+  Iceland scallop in the sample stop the run.
+- Checks: a species × zone without a step 3 relation stops the run (only samples that receive landings);
+  `check_species_samples()`: a tow sampled once per species must have the same `frac_ech` in both samples (their
+  counts are added); 2025: 3 such tows in 20A, all 50.
+- Outputs `ponderation_zone.csv` (SAS `Peq2025__t.out`, without its zero rows), `ponderation_gisement.csv`
+  (`Freq_gis_2025(t).xlsx`), `ponderation_facteurs.csv` (per sample and species: landings, share, factor).
+- Parity 2025 (`Peq2025__t.out`): 16A1 Iceland +0.01 %, 20A giant +0.6 % (ZIFF March +180 kg, species split), same
+  size classes, shares by size within 1e-3. 20A Iceland (5 scallops measured) 1 377 vs SAS 2 312: split
+  (SAS 0.0016 / 0.0211 typed; peq 0.0002 / 0.0020 from the samples). Gisement table not compared (xlsx).
+- **20A Iceland step 3 relation replaced** (decision 2026-12-17): SAS 3.21191 / −9.90759 gives 124 g for a 98 mm
+  Iceland scallop, eight times a 100 mm giant (16 g); with the implicit split it set the Iceland share of the
+  landings (2025 June: 1.1 %). Archived in `params/length_weight.csv`; step 3 now uses the step 2 relation
+  (2.95065 / −10.45929, 21 g at 98 mm; June share 0.2 %). 20F switched the same way (same SAS relation; no 20F
+  sample in 2025). **Temporary**: to replace by a survey fit (see Open questions).
+
+### Step 3 weighting by landings: notes from reading `3-Peq2025__t.sas`
 - Frequencies `frq`: live scallops by esp × zone × mois × taille (`proc freq ... weight nb_vif`; 20A/20F also by quad,
   which changes nothing since the computation is linear). Zones 15 and 18C are left out (no weighting).
 - Per size class: `pds_clas` (kg) = count × w(taille) / 1000, w = muscle weight (g) from the step 3 length-weight
@@ -415,9 +440,12 @@ Differences with SAS kept on purpose for now; no effect on 2025. Decide once old
 - **Zone recoding differs between steps.** Step 1: 16A → 16A1 (GX03/GX04) / 16A2, 17A → 17A1 / 17A2, 18B → 18B1.
   Step 3 (`combine`): only 16A + GX04 → 16A1 (16A + GX03 stays 16A), 17A kept, 18B → 18B1 / 18B2 by quad. peq uses
   the step 1 zones everywhere; no 2025 effect (16A GX04, 20A). The zone check flags an 18B tow in an 18B2 quad.
-- **Landings and species split for the weighting**: see the step 3 section. Length-weight: the 2025 SAS values are
-  in `params/length_weight.csv`; which survey fit replaces which legacy relation (survey year, sub-zone or global,
-  one relation for both steps?) is still to decide once the survey export exists.
+- **Length-weight relations of step 3**: the 2025 SAS values are in `params/length_weight.csv`; which survey fit
+  replaces which legacy relation (survey year, sub-zone or global, one relation for both steps?) is still to decide
+  once the survey export exists. First: 20A/20F Iceland step 3, temporarily the step 2 relation (see Known legacy
+  bugs).
+- **Sampling fraction across tows**: the weighting adds the counts of all tows of a sample, whatever their
+  `frac_ech` (as SAS). Only the per-species samples of one tow are checked.
 
 ## Plan
 1. Scaffold: `DESCRIPTION`, renv, `config.yml`, `.gitignore` (`outputs/`, `renv/library/`, `_targets/`), `main.R`.
@@ -426,7 +454,7 @@ Differences with SAS kept on purpose for now; no effect on 2025. Decide once old
 4. Engines with unit tests: `corrections.R`, `rules.R`.
 5. Step 1 content: 2025 zone/gisement rules as CSV, 2025 corrections, `distance.R` (`sf`, replaces `GEO_SAS.SUB`), `estimate.R`. **Done.**
 6. Parity test vs `Peq2025s__u_SE.trait.dbf` and `Peq2025s_m_*.out` (known diff: `an`). **Done** (+ listing tables).
-7. Then steps 2 (**done**) → 3 (unweighted part **done**; weighting pending) → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
+7. Then steps 2 (**done**) → 3 (**done**) → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
 
 ## Environment notes
 - WSL2 (Ubuntu), R 4.5.2, renv with the project library in `renv/library`; `.Renviron` (git-ignored, see

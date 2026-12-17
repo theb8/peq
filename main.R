@@ -159,3 +159,21 @@ check_landings(cfg, landings)
 pooling <- read_pooling(cfg)
 assigned <- assign_landings(landings, pooling, details, cfg)
 write_output(translate_names(assigned, read_field_names(cfg$root)), cfg, "debarquements.csv")
+
+
+# ---- 14. Size frequencies weighted by the landings (SAS step 3) ------------
+# For each sample (zone and month; zone, gisement and month) the number of
+# scallops landed by size class: the measured scallops are raised to the
+# landings assigned to the sample (section 13), using their muscle weight from
+# the step 3 length-weight relations (params/length_weight.csv). The landings
+# are split between the two species as the sample is (by muscle weight), so no
+# species ratio is typed; ZIFF landings declared as Iceland scallop (617) go to
+# that species. Then the total over the months.
+# Writes ponderation_zone.csv, ponderation_gisement.csv and
+# ponderation_facteurs.csv (landings, species proportion and raising factor of
+# each sample) in outputs/<year>/.
+# To look at a table: View(weighted$zone)
+
+check_species_samples(tows)
+weighted <- weight_sizes(details, assigned, cfg)
+write_tables(weighted, cfg, "ponderation")

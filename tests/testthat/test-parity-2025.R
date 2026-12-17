@@ -315,3 +315,32 @@ test_that("landings by sample (pooling.csv) match the deb_mois typed in SAS step
   expect_equal(kg(gis, "20A", 4, "Dix-milles"), 270 + 200 + 3494, tolerance = 0.25)
   expect_lt(abs(kg(gis, "20A", 4, "Est") - 5028), 1)  # Ouest April + Est April
 })
+
+test_that("size frequencies weighted by the landings match Peq2025__t.out", {
+  # SAS splits the landings between the species with typed ratios (source not
+  # recorded); peq splits them as the sample is, by muscle weight (no ratio).
+  # Accepted differences: 20A giant +0.6 % (20A March landings +180 kg in ZIFF;
+  # species split); 20A Iceland scallop (5 measured in 2025) not compared: its
+  # share comes from the split (SAS 0.0016 / 0.0211 typed, peq 0.0002 / 0.0020)
+  # and peq uses the step 2 Iceland relation for step 3 (SAS 3.21191 / -9.90759
+  # gives 124 g at 98 mm).
+  cfg <- load_config(2025, root = root)
+  raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
+  details <- prep_taille_detail(raw$taille$detail, prepared_tows())
+  a <- suppressWarnings(assign_landings(read_landings(cfg), read_pooling(cfg), details, cfg))
+  w <- weight_sizes(details, a, cfg)$zone
+
+  sas <- utils::read.fwf(source_path(cfg, "freq_taille", "legacy_outputs"),
+                         widths = c(1, 2, 4, 2, 5, 3, 9),
+                         col.names = c("esp", "x", "zone", "y", "taille", "z", "n_annee"))
+  sas$zone <- trimws(sas$zone)
+  for (g in list(c(1, "20A", 0.01), c(2, "16A1", 0.001))) {
+    p <- w[w$esp == as.integer(g[1]) & w$zone == g[2], ]
+    s <- sas[sas$esp == as.integer(g[1]) & sas$zone == g[2] & sas$n_annee > 0, ]
+    expect_equal(sum(p$n_annee), sum(s$n_annee), tolerance = as.numeric(g[3]), label = g[2])
+    expect_setequal(p$taille, s$taille)
+    share <- merge(data.frame(taille = p$taille, peq = p$n_annee / sum(p$n_annee)),
+                   data.frame(taille = s$taille, sas = s$n_annee / sum(s$n_annee)))
+    expect_lt(max(abs(share$peq - share$sas)), 1e-3)
+  }
+})

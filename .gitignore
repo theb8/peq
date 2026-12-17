@@ -1,5 +1,6 @@
 # Run outputs
-outputs/
+outputs/*
+!outputs/README.md
 
 # renv
 # renv/.gitignore covers library, staging, etc.; root is set by .Renviron.example

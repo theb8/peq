@@ -1,0 +1,148 @@
+# peq outputs
+
+What `main.R` writes, one folder per year: `outputs/<year>/`. Every file is rewritten at each run of that year.
+The design and the choices behind each table are in `DESIGN.md`.
+
+## Format
+
+- Plain CSV: comma separator, decimal point, text in double quotes, **empty cell = missing value**.
+- Numbers are written at full precision (not rounded); round when presenting.
+- Column names are the **descriptive names** of `params/field_names.csv`, which also gives the French
+  label and unit of each column (glossary below). Two check files keep the SAS names: `corrections_applied.csv`
+  and `controle_zones.csv`.
+- Positions in decimal degrees, longitudes **negative** (west).
+- Species (`code_esp`): 1 = pétoncle géant (giant scallop), 2 = pétoncle d'Islande (Iceland scallop).
+- Each table has one row per group of its grouping columns. A group with no data has no row.
+- Columns grouped as zone, gisement, etc. hold the values **after** the rules of `params/` (e.g. 16A → 16A1).
+
+## Files by step
+
+| File | One row per | SAS equivalent |
+|---|---|---|
+| **Checks** | | |
+| `corrections_applied.csv` | raw record changed by `years/<year>/corrections.csv` | none (SAS `if … then` lines) |
+| `controle_zones.csv` | tow whose zone differs from the zone of its quad (empty = all agree) | step 3 part A print |
+| **Step 1: catch per unit effort (CPUE), at-sea sampling** | | |
+| `cpue_tows.csv` | tow (every header of the at-sea file) | `Peq<year>s__u_SE.trait.dbf` |
+| `cpue_zone.csv` | zone | step 1 listing |
+| `cpue_zone_esp.csv` | zone × species | step 1 listing |
+| `cpue_zone_nbpc_esp.csv` | zone × boat × species | step 1 listing |
+| `cpue_zone_nbpc_mois_esp.csv` | zone × boat × month × species | step 1 listing |
+| `cpue_zone_gisement_esp.csv` | zone × gisement × species | step 1 listing |
+| `carte_jour.csv` | boat × zone × day | `_m_SE_.tot.out` (AXUM) |
+| `carte_zone.csv` | zone | `_m_u_SE_.zon.out` |
+| `carte_mois.csv` | boat × zone × month × species | `_m_u_SE_.mois.out` |
+| **Step 2: proportion of the two species in the samples** | | |
+| `especes_mois.csv` | zone × month × species | step 2 listing |
+| `especes_quad.csv` | zone × month × quad × species | step 2 listing |
+| `especes_gisement.csv` | zone × gisement × month × species | step 2 listing |
+| **Step 3: sizes, dead and pre-recruits (not weighted by the landings)** | | |
+| `tailles_zone.csv` | species × zone | step 3 listing |
+| `tailles_zone_mois.csv` | species × zone × month | step 3 listing |
+| `tailles_zone_nbpc_mois.csv` | species × zone × boat × month | step 3 listing |
+| `tailles_gisement.csv` | species × gisement | step 3 listing |
+| `tailles_gisement_mois.csv` | species × gisement × month | step 3 listing |
+| `tailles_freq.csv` | species × zone × month × size class | SAS `frq` (before weighting) |
+| `mortalite_zone.csv` | species × zone | step 3 listing |
+| `mortalite_zone_nbpc_mois.csv` | species × zone × boat × month | step 3 listing |
+| `mortalite_gisement.csv` | species × gisement | step 3 listing |
+| `mortalite_trait.csv` | species × tow | step 3 listing |
+
+Not produced yet: the size frequencies weighted by the landings (SAS `Peq<year>__t.out`, `Freq_gis_<year>(t).xlsx`)
+and step 4 (port sampling, muscle weights).
+
+## Checks
+
+### `corrections_applied.csv`
+One row per raw record changed by a correction. Empty file: no correction that year.
+`correction` (line of `years/<year>/corrections.csv`), `dataset` (`taille` = at-sea file, `poids` = port file),
+`line` (line in the raw file), `nbpc`, `no_ech`, `trait` (record key), `field` (field corrected), `old_value`,
+`new_value`, `reason`, `author`.
+
+### `controle_zones.csv`
+Tows whose `zone` is not the zone expected from their quad (`z_journ`, `params/zone_journ_rules.csv`).
+The run only warns: check the tow (wrong zone or wrong quad) and fix it with a correction if needed.
+Columns: `line` (raw file), `nbpc`, `no_ech`, `jour`, `mois`, `an`, `trait`, `zone`, `quad`, `z_journ`,
+`z_journ_rule` (rule used).
+
+## Step 1: CPUE
+
+### `cpue_tows.csv`
+Every tow of the at-sea file, including those left out of the tables: see `utilisation_estimation`
+(`all` = every table; `species` = tables by species only, not the zone total; `none` = no table, e.g. the
+second species sample of a tow already counted). Gives the tow's date, zone, quad (`fond`), gisement, species,
+positions, depth, duration, dredge width, speed, retained `distance` (`validation_positions`: `OK` = from the
+positions, `Pos?` = positions inconsistent with the speed, distance from speed × duration), catch weight
+(`pds_cap`, `type_pds_cap` C/M), catch in shell (`pds_cap_coquille`), muscle (`pds_muscle` = shell / 8.3),
+`effort` (h × m) and `pue` (kg muscle / h m). `regle_*` columns give the rule of `params/` used.
+
+### `cpue_zone*.csv` (5 tables)
+Same columns in all five, after the grouping columns:
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `n_traits` | tows in the group | |
+| `pds_muscle` | total muscle weight caught | kg |
+| `duree_totale` | total tow duration | h |
+| `larg_engin_moy` | mean dredge width | m |
+| `distance_totale` | total distance towed | m |
+| `pue1` | old CPUE: `pds_muscle / (duree_totale × larg_engin_moy)` | kg / h m |
+| `biomasse` | muscle weight per area dredged | g / m² |
+| `effort` | total effort (h × m) | h m |
+| `capt_h` | muscle caught per hour | kg / h |
+| `pue` | **CPUE**: mean muscle / mean effort (ratio estimator) | kg / h m |
+| `var_pue`, `et_pue` | variance and standard error of `pue` | |
+| `ic_inf`, `ic_sup` | 95 % confidence interval of `pue` (± 1.96 `et_pue`) | kg / h m |
+| `n_pue` | tows with a CPUE | |
+
+A group of one tow has no variance (empty cells). `cpue_zone.csv` mixes the species and leaves out the
+tows marked `species`.
+
+### `carte_*.csv` (map positions)
+Mean **start** position of the tows (`lon_moy`, `lat_moy`), tows marked `none` left out.
+- `carte_jour.csv`: by boat, zone and day.
+- `carte_zone.csv`: by zone, with the `pue` of `cpue_zone.csv`.
+- `carte_mois.csv`: by boat, zone and month, one row per species with the `pue` of `cpue_zone_nbpc_mois_esp.csv`.
+
+## Step 2: species proportions (`especes_*.csv`)
+Only the zones that have a step 2 length-weight relation in `params/length_weight.csv` (2025: 19A, 20A, 20F).
+The muscle weight of each measured scallop is estimated from its length, then summed.
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `n_enregistrements` | length records (size classes) | |
+| `nb_vivants` | live scallops | |
+| `pds_muscle_total` | estimated muscle weight of the live scallops | g |
+| `prop_nombre` | share of the species in number, within the group (other columns equal) | 0–1 |
+| `prop_poids` | share of the species in muscle weight, within the group | 0–1 |
+
+## Step 3: sizes and mortality (`tailles_*.csv`, `mortalite_*.csv`)
+All measured scallops of the at-sea samples, not weighted by the landings.
+
+### `tailles_<grouping>.csv` (5 tables)
+| Column | Meaning | Unit |
+|---|---|---|
+| `n_enregistrements` | length records | |
+| `nb_vivants_mesures` | live scallops measured | |
+| `taille_moy`, `taille_med` | mean and median length (weighted by the number of scallops) | mm |
+| `taille_min`, `taille_max` | smallest and largest live scallop | mm |
+
+### `tailles_freq.csv`
+Number of live scallops (`nb_vivants`) of each length (`taille`, mm) by species, zone and month: the input of
+the weighting by the landings.
+
+### `mortalite_<grouping>.csv` (4 tables)
+| Column | Meaning | Unit |
+|---|---|---|
+| `nb_vivants_total`, `nb_morts_total` | live and dead scallops (claquettes) | |
+| `pourc_morts` | dead / (live + dead) × 100 | % |
+| `nb_prerecrues` | live scallops under the commercial size (`params/prerecruit_rules.csv`) | |
+| `nb_commerciaux` | live scallops of commercial size | |
+| `pourc_prerecrues` | pre-recruits / (pre-recruits + commercial) × 100; empty when the zone has no commercial size | % |
+
+`mortalite_trait.csv` is by tow (`no_trait`, with boat, day and month).
+
+## Glossary of the grouping columns
+`zone` (fishing zone), `fond` (fishing ground, SAS `quad`), `gisement` (scallop bed, from
+`params/gisement_rules.csv`), `nbpc` (boat code), `code_esp` (species), `annee`, `mois`, `jour`, `no_trait`
+(tow number), `no_drp` (DRP sample number). Full list with French labels and units: `params/field_names.csv`.

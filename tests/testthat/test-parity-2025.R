@@ -252,3 +252,35 @@ test_that("step 3 sizes, counts and mortality match the SAS listing", {
   compare(out$mortality$trait, sas, by,
           c(vif_pre = "vif_pre", vif_comm = "vif_comm", pour_pre = "pour_pre"), 5e-5, "trait")
 })
+
+test_that("landings (years/2025/landings.csv, from ZIFF) match the values typed in SAS step 3", {
+  # SAS 3-Peq2025__t.sas types the monthly landings (kg muscle, all species) by
+  # sampled month. peq: ZIFF summed by month of capture.
+  # Accepted differences: 20A March is 180 kg higher in the ZIFF file used
+  # (36 675 vs 36 495: ZIFF correction after the SAS run, presumably).
+  cfg <- load_config(2025, root = root)
+  l <- read_landings(cfg)
+  kg <- function(zone, mois, gisement = NULL) {
+    keep <- l$zone == zone & l$mois %in% mois
+    if (!is.null(gisement)) keep <- keep & l$gisement %in% gisement
+    sum(l$kg_muscle[keep])
+  }
+  expect_lt(abs(kg("16A1", 6) - (1036)), 1)
+  expect_lt(abs(kg("16A1", 7) - (578.313)), 1e-3)
+  expect_lt(abs(kg("20A", 4) - (18737)), 1)
+  expect_lt(abs(kg("20A", 5:7) - (271 + 3297 + 6416)), 1)  # SAS: all in June
+  expect_equal(kg("20A", 3), 36495, tolerance = 0.01)
+
+  # By gisement (SAS: Chaine-Pas, Dix-milles, "Est"). ZIFF records near the
+  # Dix-milles / Chaine-Pas line move between them with the peq rules (SAS
+  # values come from the ZIFF polygons): within 25 %.
+  expect_equal(kg("20A", 3:4, "Chaine-Pas"), 4562 + 2643, tolerance = 0.25)
+  expect_equal(kg("20A", 6:7, "Chaine-Pas"), 2762 + 2183, tolerance = 0.25)
+  expect_equal(kg("20A", 3:4, "Dix-milles"), 31144 + 11065, tolerance = 0.25)
+  expect_equal(kg("20A", 5:7, "Dix-milles"), 270 + 200 + 3494, tolerance = 0.25)
+  # SAS types 5028 as "Est" April landings: they are the Ouest landings (HC48),
+  # weighted by the one Est sample of April. peq keeps the true gisement; the
+  # substitution will be a pooling line. 160 kg of a quad typo (HC51) go to Est.
+  expect_lt(abs(kg("20A", 4, c("Ouest", "Est")) - 5028), 1)
+  expect_lt(kg("20A", 4, "Est"), 200)
+})

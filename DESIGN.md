@@ -141,8 +141,19 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
 - Sample date reassignment (e.g. 2000: `if zone="16F" and mois=05 and jour in(29,30,31) then mois=6;`) is a correction on `mois`.
 
 ### Landings and pooling (step 3 weighting)
-- `landings.csv`: raw monthly landings, one row per zone/species/month, **no pre-summed values**:
-  `zone, esp, mois, kg_muscle, source`.
+- `years/<year>/landings.csv` (`R/landings.R`): monthly landings, **no pre-summed values**, one row per
+  `zone, gisement, mois, cod_esp` with `kg_muscle`, `n_records`, `source`. Written by `import_landings(cfg)` from
+  the ZIFF file `<ziff_dir>/<year>_R/ziff_petoncle.csv` (`PEQ_ZIFF` or `ziff_dir`): records of the year,
+  `pds_muscle` summed by month of `date_cap`; zone and gisement from the **peq rules** (`zone_rules`,
+  `gisement_rules`) applied to the ZIFF quad (`quadril` without its leading digit, `1HD50` → `HD50`) and start
+  position, so landings and samples share one definition (decision 2026-12-17; ZIFF's own `secteur_assign` is not
+  used). `cod_esp` is the ZIFF code (612 all scallops, 617 Iceland), not `esp`: the species split is separate.
+  The file is committed: the ZIFF file is rewritten every year (preliminary → final), so it is not fingerprinted
+  in `sources.yml`; instead each run (`check_landings()`) recomputes the landings when the ZIFF file is
+  reachable and warns on any difference (rerun `import_landings()` to accept it). Years without ZIFF: rows typed
+  by hand with their `source`. ZIFF records without zone (boat 190000, dated 1 January) get zone `****` (zone rules).
+- Parity 2025: zone × month totals match the SAS typed values (20A March +180 kg, accepted); gisement sums within
+  25 % (records near the Dix-milles / Chaine-Pas line move with the peq rules).
 - `pooling.csv`: which landing months are counted toward which sampled month:
   `zone, esp, landing_mois, sample_mois, note`.
 - Check: every (zone, esp, month) with landings is either sampled or pooled into a sampled month; otherwise fail.
@@ -318,6 +329,18 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
   three numbers: month attribution unclear); Est esp 1 April 5028. Cross-check: Chaine-Pas + Dix-milles + Est =
   35 706 in March (zone 36 495) and 18 736 in April (zone 18 737). Output only `Freq_gis_2025(t).xlsx`
   (esp 2 1–150 mm, esp 1 5–180 mm); reading it needs an xlsx reader (no package yet: discuss).
+- **Landings from ZIFF** (`ZIFF/Data/<year>_R/ziff_petoncle.csv`, corrected cumulative file written by the ZIFF
+  scripts; `;`-separated, Latin-1): the SAS typed values are `pds_muscle` summed by `zone_ges` × month of
+  **`date_cap`** (capture; `date_deb` does not match). Species code is 612 (all scallops) on every 2025 record, so
+  the species split cannot come from ZIFF. Gisement = `secteur_assign`, from the start position in the polygons of
+  `Fonds_peche_petoncle_2012.shp` (names Chaine-de-la-Passe / Dix-Milles / Fond de l'Ouest). peq's gisement rules
+  applied to the ZIFF 2025 20A records agree on 291 of 296 (4 near the Dix-milles / Chaine-Pas line; 1 HC51 record
+  whose position is in the Fond de l'Ouest: quad typo).
+- **2025 SAS gisement substitution**: the 5028 kg that SAS types as "Est" April landings are the **Ouest** April
+  landings (ZIFF and peq rules agree: HC48, ~−62.1°). There was no Ouest sample ("pas éch ouest en 2025"); the only
+  April "Est" sample is one tow in HD52. So the Ouest landings were weighted by the size structure of an Est tow,
+  under the Est label. In peq such a choice must be explicit: pooling maps a landing (zone or gisement, month) to the
+  sample (gisement, month) that represents it, with a note.
 
 ### Length-weight relations: where they come from (survey programs, `claude_context/survey_*`)
 - Legacy survey SAS (`survey_legacy/Pri23___.sas` Îles, `Irm23_16E.sas` Minganie): `proc reg outest=estimes`

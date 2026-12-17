@@ -99,3 +99,7 @@ mort_p,pourc_morts,Pourcentage de morts: morts / (vivants + morts) x 100,%
 vif_pre,nb_prerecrues,Nombre de prérecrues vivantes (sous la taille commerciale),
 vif_comm,nb_commerciaux,Nombre de pétoncles vivants de taille commerciale,
 pour_pre,pourc_prerecrues,Pourcentage de prérecrues: prérecrues / (prérecrues + commerciaux) x 100,%
+cod_esp,code_esp_ziff,Code d'espèce ZIFF (612 = pétoncles; 617 = pétoncle d'Islande),
+kg_muscle,pds_muscle_debarque,Poids de muscle débarqué (ZIFF; date de capture),kg
+n_records,n_enreg_ziff,Nombre d'enregistrements ZIFF,
+source,source,Source des débarquements,

@@ -11,6 +11,11 @@ input_root: ~/projects/Commercial
 # PEQ_SURVEY_FITS (see .Renviron.example).
 survey_fits:
 
+# ZIFF (logbook) Data folder, the one that holds <year>_R/ziff_petoncle.csv
+# (corrected file written by the ZIFF scripts). Used only by import_landings()
+# and the check of years/<year>/landings.csv. Override per machine with PEQ_ZIFF.
+ziff_dir:
+
 # Outputs are written to <output_dir>/<year>/ (git-ignored).
 output_dir: outputs
 

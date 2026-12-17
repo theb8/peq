@@ -137,12 +137,16 @@ write_tables(c(sizes$sizes, list(freq = sizes$freq)), cfg, "tailles")
 write_tables(sizes$mortality, cfg, "mortalite")
 
 
+# ---- 13. Monthly landings (for the weighting of SAS step 3) ------------------
+# Muscle weight landed by zone, gisement and month of capture, from the ZIFF
+# (logbook) data, in years/<year>/landings.csv. Zones and gisements come from
+# the peq rules applied to the quad and position of each ZIFF record.
+# To create or update that file (once the ZIFF data of the year are corrected,
+# or after a ZIFF correction), run by hand, then review and commit the file:
+#   import_landings(cfg)
+# The ZIFF folder is set by PEQ_ZIFF in .Renviron (see .Renviron.example). When
+# it can be reached, the run warns if landings.csv differs from the ZIFF file.
+# To look at the table: View(landings)
 
-
-
-
-
-
-
-
-
+landings <- read_landings(cfg)
+check_landings(cfg, landings)

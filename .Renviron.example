@@ -11,6 +11,11 @@ PEQ_INPUT_ROOT=~/projects/Commercial
 # in config.yml; needed once params/length_weight.csv has survey_fit rows.
 # PEQ_SURVEY_FITS=S:/Petoncle/Recherche/Mission/Output_R
 
+# ZIFF Data folder (holds <year>_R/ziff_petoncle.csv). Overrides ziff_dir in
+# config.yml; needed to import the landings (import_landings()) and to check
+# years/<year>/landings.csv against the ZIFF file.
+# PEQ_ZIFF=S:/Petoncle/ZIFF/Data
+
 # --- Only if R cannot write outside this folder (e.g. Claude Code sandbox) ---
 
 # Keep renv's root (source downloads, metadata) and library inside the project,

@@ -1,0 +1,86 @@
+# years: what is specific to one year
+
+One folder per year (`years/<year>/`), holding only what cannot be a rule: which raw files to read, fixes of
+individual records, and the landings with the choices made to weight them. Everything else is in `params/`
+(rules valid over several years). These files are reviewed and committed; git keeps their history.
+
+## `sources.yml`: raw files and their checksums
+
+Which files of the legacy archive are used, with paths relative to the data folder (`PEQ_INPUT_ROOT`, or
+`input_root` in `config.yml`), in three groups:
+
+- `inputs`: the raw files processed (`taille` = at-sea sampling `petflq<yy>.dat`, `poids` = port sampling
+  `petfpq<yy>.dat`);
+- `reference`: files used only to explain legacy results (e.g. `GEO_SAS.SUB`);
+- `legacy_outputs`: SAS outputs of that year, for the parity tests.
+
+Each entry has the `sha256` of the file, its `size`, and for text files `sha256_text` (without line endings, so
+a Windows/Linux copy is not a change). `check_sources()` checks them before every run: a changed or missing
+**input stops the run**; reference files and legacy outputs only warn. Letter case in file names is ignored.
+
+If a raw file changed on purpose (e.g. corrected at the source), check the change, then record it:
+
+```r
+accept_source(cfg, "taille", reason = "why it changed")
+```
+
+This adds the date, previous checksum, reason and author to the entry's `changes`, then commit the file.
+
+## `corrections.csv`: fixes of individual records
+
+One correction per row; applied before any processing, and listed in `outputs/<year>/corrections_applied.csv`.
+
+| Column | Meaning |
+|---|---|
+| `dataset` | `taille` (at-sea file) or `poids` (port file) |
+| `nbpc`, `no_ech`, `trait` | key of the records to fix (boat, sample, tow); **blank = any** |
+| `field` | field to change (SAS name) |
+| `old_value` | value expected now (blank = expected missing) |
+| `new_value` | new value |
+| `n_expected` | number of records the key must match |
+| `reason`, `author` | why, who |
+
+The run stops if the key matches another number of records than `n_expected`, or if the current value is not
+`old_value`: the raw data changed since the correction was written, and someone must review it. A rule that
+applies to every record meeting a condition belongs in a `params/*_rules.csv` file instead.
+
+## `landings.csv`: monthly landings (step 3 weighting)
+
+Muscle weight landed by zone, gisement and month of capture, from the ZIFF (logbook) data. **Do not type it**:
+create or update it with `import_landings(cfg)` once the ZIFF data of the year are corrected (or after a ZIFF
+correction), then review the changes it lists and commit it. Zone and gisement are given by the peq rules
+(`params/zone_rules.csv`, `params/gisement_rules.csv`) from the quad and position of each ZIFF record.
+
+| Column | Meaning |
+|---|---|
+| `zone`, `gisement`, `mois` | where and when (month of the capture date) |
+| `cod_esp` | ZIFF species code: 612 = scallops (both species), 617 = Iceland scallop |
+| `kg_muscle` | muscle weight landed (kg) |
+| `n_records` | number of ZIFF records summed |
+| `source` | ZIFF file and its date (or another source for years typed by hand) |
+
+Each run compares the file with the ZIFF file when it can be reached (`PEQ_ZIFF`) and warns if they differ.
+For years before ZIFF, the rows can be typed by hand, with their `source`.
+
+## `pooling.csv`: which landings weight which sample
+
+A landing is weighted by the samples of its month (and gisement). When that month has no sample, this file says
+what to do with it, as the sums typed into the SAS programs did:
+
+| Column | Meaning |
+|---|---|
+| `level` | `zone` (zone × month) or `gisement` (zone × gisement × month; zones of `params/gisement_weighting.csv`) |
+| `zone`, `gisement`, `mois` | the landing (`gisement` blank at zone level) |
+| `action` | `pool`: counted with another sample; `exclude`: not weighted |
+| `sample_gisement`, `sample_mois` | the sample it is counted with (`pool` only; may be another gisement) |
+| `note` | why (e.g. "no Ouest sample: weighted by the Est sample") |
+
+One row per landing month. In a zone with samples, a landing whose month has no sample and no row here stops the
+run; zones without any sample are only listed in a warning. A file with only the header line means nothing is
+pooled. The result is in `outputs/<year>/debarquements.csv`.
+
+## Adding a year
+
+There is no helper yet: start from the folder of the closest year, write the paths and checksums of the raw
+files in `sources.yml`, check the layouts with `check_layout()`, then add the corrections, landings and pooling.
+The steps will be written down when the first older year is rebuilt.

@@ -5,3 +5,4 @@
 ^\.claude$
 ^\.Renviron\.example$
 ^survey_export$
+^R/README\.md$

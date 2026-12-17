@@ -1,9 +1,10 @@
 Package: peq
-Title: Commercial Scallop Port Sampling Processing
+Title: Commercial Scallop Sampling Processing (At-Sea and Port)
 Version: 0.0.0.9000
 Authors@R: person("theb8", email = "theb8@hotmail.com", role = c("aut", "cre"))
 Description: R rewrite of the legacy SAS processing of the commercial scallop
-    (petoncle) port sampling. The year is a run parameter; rules, layouts and
+    (petoncle) sampling: at-sea sampling (tows, shell lengths) and port
+    sampling (muscle weights). The year is a run parameter; rules, layouts and
     parameters are versioned with valid_from/valid_to.
 License: Internal use only
 Encoding: UTF-8

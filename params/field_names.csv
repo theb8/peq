@@ -25,7 +25,7 @@ comment,comment,Commentaires,texte
 esp,code_esp,Code de l'espèce (1 = pétoncle géant; 2 = pétoncle d'Islande),code
 no_ech,no_drp,No échantillonnage DRP,n° d'échantillon
 larg_m,larg_engin,Largeur de l'engin,m
-pds_deb,pds_debarque,Poids total débarqué,kg (éch. en mer); non précisé (éch. au quai)
+pds_deb,pds_debarque,Poids total débarqué,kg
 typ_deb,type_pds_debarque,Type de poids débarqué (C = coquille; M = muscle),code
 trait,no_trait,Numéro de trait,n° de trait
 pd_trait,pds_cap,Poids de capture du trait,kg
@@ -39,9 +39,9 @@ port,port,Localité de débarquement,code
 engin,engin,Engin,code
 nb_cat,nb_cat,Nombre de catégories,nombre
 cat_ech,cat_ech,Catégorie échantillonnée,n° de catégorie
-pds_cat,pds_cat,Poids de la catégorie,non précisé
+pds_cat,pds_cat,Poids de la catégorie,kg
 typ_cat,type_pds_cat,Type de poids de la catégorie (C = coquille; M = muscle),code
-pds_ech,pds_ech,Poids échantillonné,non précisé
+pds_ech,pds_ech,Poids échantillonné (en coquille selon les valeurs),kg
 typ_ech,type_ech,Type de mesure (P = poids; T = taille),code
 poids,pds,Classe de poids du muscle,g
 nb,nb_indiv,Nombre d'individus,nombre

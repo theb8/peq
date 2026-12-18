@@ -98,7 +98,12 @@ peq/
 `deb` = débarquement (landing), `ech` = échantillon (sample), `cat` = catégorie, `quad` = fond de pêche (fishing ground),
 `nbpc` = boat code, `typ_deb`/`typ_tr`/`typ_cat`: C = coquille (shell), M = muscle; `typ_ech`: P = poids, T = taille.
 Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1); duree presumably minutes (not in spec).
-Not in the spec, written `non précisé`: `pds_deb` of the **port** file (at sea: kg), `pds_cat`, `pds_ech`, `prof`.
+Not in the spec, written `non précisé`: `prof`. Port file weights, not in the spec, **kg** from the data (2026-12-18):
+`pds_deb` matches the ZIFF trip of the same boat and landing date (135 port samples 2015–2025: median ratio 1.00 to
+ZIFF `pds_muscle` when `typ_deb = M`, 1.005 to `pds_vif` when `C`; 2025-06-22 boat 17098: 8600 C = 8600 kg live);
+grams are impossible (the muscles measured alone weigh 2–7 kg). `pds_cat` = `pds_deb` in 314 of 347 single-category
+samples (2010–2025). `pds_ech` (filled in 64 samples, 2015, 16E, shell landings): 15–19 for 2 kg of muscles measured,
+≈ 8.3 × → kg in the shell (no type field).
 Every field has a unit in `field_names.csv` (non-measures: `nombre`, `code`, `texte`, …); `outputs/README.md`
 carries a copy of the table, kept in step by `test-field_names.R`.
 
@@ -283,6 +288,29 @@ Records 2025: `petflq25.dat` 35 headers + 1318 details; `petfpq25.dat` 11 header
 `petflq` header cols 29–31 = district de débarquement (spec), read as text: 2025 values `4 4` and `428`; the port file
 gives district 4 / 28 for the same boats → col 29 may be a separate code (to check). `petfpq` header 42–44 = nb total
 de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS.
+
+### Older layouts (to check when adding years before 2025)
+Two older documents in `claude_context/` describe the files before the current spec. They are hypotheses to check
+against each year's SAS `input` statements and raw bytes (`check_layout()`), like the earlier WIP YAML layouts.
+- `DOC_PET.docx` (D. Bernier for S. Hurtubise, December 1997): standardisation of the 1985–1996 files into the
+  2-record format (`PETFLQxx.DAT` at sea, `PETFPQxx.DAT` / `PETFRPQxx.DAT` port). Its 1997 at-sea layout: no
+  `vitesse`; `pds_deb` 145-150, `typ_deb` 151, `trait` 153-154, `pd_trait` 155-159, `typ_tr` 160, `prof` 161-163;
+  detail `taille` 13-15 (1 mm). Its port layout matches the current one, but labels the detail weight
+  (13-15) "Taille (1 mm)": a copy error, SAS reads it as `poids` (g).
+- `Documentation_historique.DOC` (S. Hurtubise, about 1997, years 1985–1989): earlier version of the same work.
+  At-sea header as `DOC_PET.docx` except `trait` 153-155, `pd_trait` 156-160, `typ_tr` 161, `prof` 162-164; detail
+  **`taille` 13-16 in 0.1 mm** (its note: `taille=25.0` rewritten `250`; `DOC_PET.docx` says `25`). Which one the
+  1985–1989 files follow is to be checked on the bytes.
+- The 145-150 / 151 `pds_deb` / `typ_deb` of both documents is the reading of SAS step 1 (see Known legacy bugs):
+  probably the old layout carried forward, not a typo. The current spec moved them to 145-151 / 152.
+- Units: none of the three documents gives a unit for the port `pds_deb`, `pds_cat`, `pds_ech` (kg, deduced from
+  the data: see Glossary), nor for `prof` (`non précisé`) or `duree` (minutes, presumed).
+- Data fixes already made in 1997 (raw files are the fixed ones; do not repeat them in `corrections.csv`): boat names
+  replaced by NBPC (names kept in `comment` when not traced); Loran-C positions converted to degree-minutes; species
+  612/613 → 1/2; zone names OPANO, CENTRE, OUEST recoded to the scallop management zones (1990–1991; "centre" can
+  spill over `zone` and `quad`); 1991 species 6 → 2 and lengths 0 → 60, 7 → 107, 702 → 102. Known gaps: 1986 samples
+  105, 161, 199, 301, 302, 305, 341 without lengths; 1989 samples 818, 822, 830 without lengths; 1991 samples 13 and
+  15 dated 09/05/85 (left as is); 1990–1991 port length samples in `PETFLQQ90/91.DAT` (at-sea vs port comparison).
 
 ## Known legacy bugs / oddities found so far
 - `1-Peq2025_u_se.sas` `if nbpc=137520 then vitesse=3;` overwrites all 6 tows of that boat (five recorded at 2.3 kn) to

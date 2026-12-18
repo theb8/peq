@@ -199,7 +199,7 @@ Muscle weights measured at the port, one species per sample. Zones from `params/
 samples), port names from `params/code_lists.csv`. Muscle weights are in g.
 
 - `poids_echantillon.csv`: one row per sample with its header fields (boat, date, port and `port_nom`, district,
-  zone, quad, species, landed weight `pds_debarque` (unit not given in the spec), categories) and `nb_muscles`,
+  zone, quad, species, landed weight `pds_debarque` (kg, shell or muscle as `type_pds_debarque`), categories) and `nb_muscles`,
   `pds_muscle_moy`, `pds_muscle_min`, `pds_muscle_max`, `nb_par_500g`. Replaces the SAS header listing.
 - `poids_<grouping>.csv`: `nb_muscles` (measured), `pds_muscle_moy`, `pds_muscle_min`, `pds_muscle_max`,
   `pds_muscles_mesures` (total, g).
@@ -233,9 +233,9 @@ the fields of the raw files, which may not all be in an output. The two check fi
 
 Units that are not measures: `nombre` = a count; `code` = a code (zone, species, port, …; see the label);
 `n° de …` = an identifier; `texte` = free text; `proportion (0–1)` = a share, not a percentage.
-**`non précisé`** = the unit is not given in the official file spec (`Format des fichiers.doc`) and the SAS
-programs never convert the field: treat the value as it was typed. This is the case of `pds_debarque` in the
-port samples (`poids_echantillon.csv`; at sea it is in kg), `pds_cat`, `pds_ech` and `prof`.
+**`non précisé`** = the unit is not given in the official file spec (`Format des fichiers.doc`) and could not be
+deduced from the values: `prof` only. The port weights (`pds_debarque`, `pds_cat`, `pds_ech`) are not in the spec
+either; their unit (kg) was deduced from the data (see `DESIGN.md`, Glossary).
 
 | Column | Label | Unit |
 |---|---|---|
@@ -265,7 +265,7 @@ port samples (`poids_echantillon.csv`; at sea it is in kg), `pds_cat`, `pds_ech`
 | `code_esp` | Code de l'espèce (1 = pétoncle géant; 2 = pétoncle d'Islande) | code |
 | `no_drp` | No échantillonnage DRP | n° d'échantillon |
 | `larg_engin` | Largeur de l'engin | m |
-| `pds_debarque` | Poids total débarqué | kg (éch. en mer); non précisé (éch. au quai) |
+| `pds_debarque` | Poids total débarqué | kg |
 | `type_pds_debarque` | Type de poids débarqué (C = coquille; M = muscle) | code |
 | `no_trait` | Numéro de trait | n° de trait |
 | `pds_cap` | Poids de capture du trait | kg |
@@ -279,9 +279,9 @@ port samples (`poids_echantillon.csv`; at sea it is in kg), `pds_cat`, `pds_ech`
 | `engin` | Engin | code |
 | `nb_cat` | Nombre de catégories | nombre |
 | `cat_ech` | Catégorie échantillonnée | n° de catégorie |
-| `pds_cat` | Poids de la catégorie | non précisé |
+| `pds_cat` | Poids de la catégorie | kg |
 | `type_pds_cat` | Type de poids de la catégorie (C = coquille; M = muscle) | code |
-| `pds_ech` | Poids échantillonné | non précisé |
+| `pds_ech` | Poids échantillonné (en coquille selon les valeurs) | kg |
 | `type_ech` | Type de mesure (P = poids; T = taille) | code |
 | `pds` | Classe de poids du muscle | g |
 | `nb_indiv` | Nombre d'individus | nombre |

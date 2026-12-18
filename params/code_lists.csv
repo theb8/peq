@@ -11,3 +11,37 @@ valid_from,valid_to,field,code,label
 ,,typ_cat,M,muscle
 ,,typ_ech,P,poids
 ,,typ_ech,T,taille
+,,port,5,Blanc Sablon
+,,port,6,Bonaventure
+,,port,8,Cap-aux-Meules
+,,port,11,Cloridorme
+,,port,12,Etang-du-Nord
+,,port,13,Gascons
+,,port,14,Godbout
+,,port,15,Grande-Entrée
+,,port,19,Harrington
+,,port,20,Havre-Aubert
+,,port,22,Havre St-Pierre
+,,port,23,Ile d Entrée
+,,port,24,Kégaska
+,,port,27,Les Escoumins
+,,port,28,Les Mechins
+,,port,29,Matane
+,,port,31,Millerand
+,,port,32,Mingan
+,,port,33,Mont-Louis
+,,port,34,Natashquan
+,,port,35,Newport
+,,port,37,Paspébiac
+,,port,39,Pointe-Basse
+,,port,43,Rimouski
+,,port,44,Rivière-au-Renard
+,,port,47,Rivière-Saint-Paul
+,,port,49,Sept-Iles
+,,port,50,St-Georges-de-Malbaie
+,,port,52,Tourelle
+,,port,53,St-Anne-des-Monts
+,,port,55,Tete-a-la-Baleine
+,,port,60,Sandy Beach (Gaspé)
+,,port,61,Anse à Beaufils
+,,port,62,Baie Johan-Beetz

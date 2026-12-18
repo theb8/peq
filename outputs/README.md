@@ -52,8 +52,17 @@ The design and the choices behind each table are in `DESIGN.md`.
 | `ponderation_zone.csv` | species × zone × size class | `Peq<year>__t.out` |
 | `ponderation_gisement.csv` | species × zone × gisement × size class | `Freq_gis_<year>(t).xlsx` |
 | `ponderation_facteurs.csv` | sample (zone × month, or zone × gisement × month) × species | none (typed in SAS) |
+| **Step 4: port sampling (muscle weights)** | | |
+| `poids_echantillon.csv` | port sample (header fields, muscles, mean weight, muscles per 500 g) | step 4 header print + per-sample table |
+| `poids_esp.csv`, `poids_zone.csv`, `poids_zone_mois.csv`, `poids_zone_quad_echantillon.csv` | species (× zone × month, or × zone × quad × sample) | step 4 `proc means` |
+| `poids_port_zone.csv` | species × port × zone | step 4 `proc freq` port × zone |
+| `poids_freq.csv` | zone × species × weight class | `Freq_poids_<year>.out` |
+| `poids_debarquements.csv` | landing (zone × gisement × month) with the port sample it weights | `deb_mois` typed in step 4 `data deb` |
+| `poids_ponderation_facteurs.csv` | zone × sample month × species | step 4 "nombre" by zone, species, month |
+| `poids_ponderation_zone.csv` | zone × species | step 4 mean weight, muscles per 454 g / 500 g |
+| `poids_ponderation_classe.csv` | zone × species × weight class | `Data_N_m_pds(p).xls` |
 
-Not produced yet: step 4 (port sampling, muscle weights).
+Every step of the SAS processing is produced.
 
 ## Checks
 
@@ -184,6 +193,37 @@ ZIFF) are split between the species as the sample is, by muscle weight; landings
 | `deb_mois` | landings assigned to the sample (both species) | kg |
 | `deb_esp` | landings of the species: `deb_mois × prop_poids` (+ ZIFF 617 for Iceland scallop) | kg |
 | `facteur` | number landed per scallop measured: `deb_mois / pds_muscle_echantillon_total` (+ 617 part) | |
+
+## Step 4: port sampling (`poids_*.csv`)
+Muscle weights measured at the port, one species per sample. Zones from `params/zone_rules.csv` (as the at-sea
+samples), port names from `params/code_lists.csv`. Muscle weights are in g.
+
+- `poids_echantillon.csv`: one row per sample with its header fields (boat, date, port and `port_nom`, district,
+  zone, quad, species, landed weight, categories) and `nb_muscles`, `pds_muscle_moy`, `pds_muscle_min`,
+  `pds_muscle_max`, `nb_par_500g`. Replaces the SAS header listing.
+- `poids_<grouping>.csv`: `nb_muscles` (measured), `pds_muscle_moy`, `pds_muscle_min`, `pds_muscle_max`,
+  `pds_muscles_mesures` (total, g).
+- `poids_port_zone.csv`: muscles measured (`nb_indiv`) by species, port and zone.
+- `poids_freq.csv`: muscles (`nb_indiv`) of each weight class (`pds`, g) by zone and species, and `pourcentage`
+  within the zone and species.
+- `poids_debarquements.csv`: as `debarquements.csv`, for the port samples (`port` rows of `pooling.csv`).
+
+Weighted by the landings (`poids_ponderation_*.csv`): the landings of each zone and sample month are split between
+the species (`methode_especes`, from `params/port_species_rules.csv`: `at_sea` = species share of the at-sea
+samples, `port_sample` = all to the species sampled at port), then the number landed is the landings of the
+species divided by the mean muscle weight of the port sample.
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `deb_esp` | landings of the species | kg |
+| `nb_muscles`, `pds_muscle_moy` | muscles measured in the port sample, their mean weight | g |
+| `n_debarques` | scallops landed: `deb_esp × 1000 / pds_muscle_moy` | |
+| `facteur` | scallops landed per muscle measured | |
+| `nb_par_454g`, `nb_par_500g` | muscles per 454 g (1 lb) and per 500 g, from the mean weight landed | |
+| `n_annee` | (`poids_ponderation_classe.csv`) scallops landed in the weight class, summed over the months | |
+
+Landings of a species with no port sample in its zone and month are not weighted (warning; empty
+`n_debarques` in `poids_ponderation_facteurs.csv`).
 
 ## Glossary of the grouping columns
 `zone` (fishing zone), `fond` (fishing ground, SAS `quad`), `gisement` (scallop bed, from

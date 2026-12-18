@@ -24,8 +24,10 @@ it in its file.
 | `species.R` | step 2: length records, muscle weight, species proportions | `prep_taille_detail()`, `add_muscle_weight()`, `estimate_species()` |
 | `sizefreq.R` | step 3: zone check, sizes, dead and pre-recruit percentages | `check_zone_journ()`, `add_size_class()`, `estimate_sizes()` |
 | `landings.R` | step 3: monthly landings from ZIFF (`years/<year>/landings.csv`) | `import_landings()`, `read_landings()`, `check_landings()` |
-| `pooling.R` | step 3: which landings weight which sample (`years/<year>/pooling.csv`) | `read_pooling()`, `assign_landings()`, `landings_by_sample()` |
+| `pooling.R` | steps 3–4: which landings weight which sample (`years/<year>/pooling.csv`) | `read_pooling()`, `assign_landings()`, `assign_port_landings()`, `landings_by_sample()` |
 | `weighting.R` | step 3: size frequencies weighted by the landings | `weight_sizes()`, `check_species_samples()` |
+| `portsample.R` | step 4: port samples (zones, port names) and their tables | `prep_port_samples()`, `describe_port_samples()` |
+| `portweight.R` | step 4: muscle weights weighted by the landings, species split | `weight_port_samples()`, `at_sea_species_share()` |
 | `field_names.R` | descriptive column names of the outputs (`params/field_names.csv`) | `translate_names()` |
 | `export.R` | writing the CSV outputs to `outputs/<year>/` | `write_output()`, `write_tables()` |
 | `legacy.R` | reading the SAS listings (`.htm`), for the parity tests only | `read_sas_listing()`, `read_sas_means()` |

@@ -1,0 +1,3 @@
+valid_from,valid_to,order,zone,result,result_field,note
+2025,2025,10,15 18B1,port_sample,,"step 4: no at-sea sample in these zones in 2025; all landings to the species sampled at port (as SAS)"
+2025,,99,,at_sea,,"step 4 (decision 2026-12-17): landings split by the species share of the at-sea samples (step 3, by muscle weight over the year)"

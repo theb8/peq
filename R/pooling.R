@@ -11,6 +11,9 @@
 # Only zones with samples are checked: a landing of a sampled zone that is
 # neither sampled nor in pooling.csv stops the run; zones without samples are
 # listed in a warning.
+# Level `port` (SAS step 4, `data deb`): the same for the port samples (zone x
+# month); a port `exclude` row may name a gisement to leave out part of a
+# zone's landings (SAS 2025: zone 15, Blanc-Sablon quads only).
 
 # Columns of years/<year>/pooling.csv.
 pooling_columns <- c("level", "zone", "gisement", "mois", "action", "sample_gisement",
@@ -62,8 +65,9 @@ read_pooling <- function(cfg) {
   }
   is_zone <- x$level == "zone"
   is_gis <- x$level == "gisement"
+  is_port <- x$level == "port"
   pool <- x$action == "pool"
-  check(!is_zone & !is_gis, "level must be zone or gisement")
+  check(!is_zone & !is_gis & !is_port, "level must be zone, gisement or port")
   check(!x$action %in% c("pool", "exclude"), "action must be pool or exclude")
   check(!nzchar(x$zone), "zone needed on every row")
   check(is.na(x$mois) | !x$mois %in% 1:12, "mois must be 1 to 12")
@@ -73,6 +77,8 @@ read_pooling <- function(cfg) {
         "an exclude row has no sample_gisement or sample_mois")
   check(is_zone & (nzchar(x$gisement) | nzchar(x$sample_gisement)),
         "a zone row has no gisement or sample_gisement")
+  check(is_port & (nzchar(x$sample_gisement) | (pool & nzchar(x$gisement))),
+        "a port row has no sample_gisement, and a gisement only to exclude it")
   check(is_gis & !nzchar(x$gisement), "a gisement row needs gisement")
   check(is_gis & pool & !nzchar(x$sample_gisement), "a gisement pool row needs sample_gisement")
   check(is_gis & !x$zone %in% zones,
@@ -200,15 +206,16 @@ assign_landings <- function(landings, pooling, details, cfg) {
 #' split) of the weighting.
 #'
 #' @param assigned Landings from [assign_landings()].
-#' @param level "zone" or "gisement".
+#' @param level "zone", "gisement" or "port".
 landings_by_sample <- function(assigned, level) {
   a <- assigned[assigned$level == level & assigned$status %in% c("sampled", "pooled"), ]
+  by_zone <- level %in% c("zone", "port")
   if (nrow(a) == 0) {
     out <- data.frame(zone = character(0), gisement = character(0), mois = integer(0),
                       cod_esp = integer(0), kg_muscle = numeric(0))
-    return(if (level == "zone") out[c("zone", "mois", "cod_esp", "kg_muscle")] else out)
+    return(if (by_zone) out[c("zone", "mois", "cod_esp", "kg_muscle")] else out)
   }
-  if (level == "zone") {
+  if (by_zone) {
     out <- stats::aggregate(a["kg_muscle"], list(zone = a$zone, mois = a$sample_mois,
                                                  cod_esp = a$cod_esp), sum)
   } else {
@@ -217,5 +224,73 @@ landings_by_sample <- function(assigned, level) {
   }
   out <- out[do.call(order, out[setdiff(names(out), "kg_muscle")]), , drop = FALSE]
   rownames(out) <- NULL
+  out
+}
+
+#' Assign each landing to the port sample that it weights (SAS step 4)
+#'
+#' As [assign_landings()], with the port samples (zone x month) and the
+#' `port` rows of pooling.csv. Landings are kept by zone, gisement, month and
+#' ZIFF species code; a port `exclude` row with a gisement leaves out that
+#' gisement only (e.g. the quads of zone 15 outside Blanc-Sablon), a row
+#' without gisement applies to the whole zone and month.
+#'
+#' @param landings Landings from [read_landings()].
+#' @param pooling Pooling rows from [read_pooling()].
+#' @param port Port samples from [prep_port_samples()].
+#' @param cfg Configuration from [load_config()].
+assign_port_landings <- function(landings, pooling, port, cfg) {
+  d <- port$details[!is.na(port$details$nb) & port$details$nb > 0, ]
+  samples <- unique(d[c("zone", "mois")])
+  key <- function(...) paste(..., sep = "|")
+  sample_key <- key(samples$zone, samples$mois)
+  p <- pooling[pooling$level == "port", ]
+  l <- stats::aggregate(landings["kg_muscle"], landings[c("zone", "gisement", "mois", "cod_esp")], sum)
+
+  problems <- character(0)
+  exact <- match(key(l$zone, l$gisement, l$mois), key(p$zone, p$gisement, p$mois))
+  whole <- match(key(l$zone, "", l$mois), key(p$zone, p$gisement, p$mois))
+  i <- ifelse(is.na(exact), whole, exact)
+  used <- seq_len(nrow(p)) %in% i
+  if (any(!used)) {
+    problems <- c(problems, paste0("pooling.csv: no port landing for line(s) ",
+                                   paste(p$line[!used], collapse = ", ")))
+  }
+  no_sample <- p$action == "pool" & !key(p$zone, p$sample_mois) %in% sample_key
+  if (any(no_sample)) {
+    problems <- c(problems, paste0("pooling.csv: no port sample for the target of line(s) ",
+                                   paste(p$line[no_sample], collapse = ", ")))
+  }
+  sampled_zone <- l$zone %in% samples$zone
+  l$status <- ifelse(!is.na(i), ifelse(p$action[i] == "pool", "pooled", "excluded"),
+                     ifelse(key(l$zone, l$mois) %in% sample_key, "sampled",
+                            ifelse(sampled_zone, "missing", "zone not sampled")))
+  l$sample_gisement <- ""
+  l$sample_mois <- ifelse(l$status == "sampled", l$mois,
+                          ifelse(l$status == "pooled", p$sample_mois[i], NA))
+  l$note <- ifelse(is.na(i), "", p$note[i])
+  missing <- l$status == "missing"
+  if (any(missing)) {
+    kg <- tapply(l$kg_muscle[missing], key(l$zone, l$mois)[missing], sum)
+    problems <- c(problems, paste0(
+      "port landings of a zone with port samples, with no port sample that month and no port line ",
+      "in pooling.csv (pool or exclude them): ",
+      paste0(sub("|", " ", names(kg), fixed = TRUE), " (", round(kg), " kg)", collapse = ", ")))
+  }
+  if (length(problems) > 0) {
+    stop("Landings and port samples of ", cfg$year, ":\n  ", paste(problems, collapse = "\n  "),
+         call. = FALSE)
+  }
+  l$level <- "port"
+  out <- l[order(l$zone, l$mois, l$gisement, l$cod_esp),
+           c("level", "zone", "gisement", "mois", "cod_esp", "kg_muscle", "status",
+             "sample_gisement", "sample_mois", "note")]
+  rownames(out) <- NULL
+  unsampled <- out[out$status == "zone not sampled", ]
+  if (nrow(unsampled) > 0) {
+    kg <- tapply(unsampled$kg_muscle, unsampled$zone, sum)
+    warning("Landings of zones without port samples in ", cfg$year, " (not weighted at port): ",
+            paste0(names(kg), " (", round(kg), " kg)", collapse = ", "), call. = FALSE)
+  }
   out
 }

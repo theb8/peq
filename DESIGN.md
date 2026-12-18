@@ -50,7 +50,8 @@ peq/
 │   └── corrections.csv
 ├── R/
 │   ├── config.R  layouts.R  read.R  landings.R  rules.R  corrections.R
-│   ├── prep.R  distance.R  estimate.R  species.R  length_weight.R  sizefreq.R  weightfreq.R
+│   ├── prep.R  distance.R  estimate.R  species.R  length_weight.R  sizefreq.R
+│   ├── pooling.R  weighting.R  portsample.R  portweight.R  field_names.R  legacy.R
 │   ├── export.R  manifest.R
 ├── tests/                    # testthat: unit tests for engines + parity tests vs legacy outputs
 └── outputs/<year>/           # git-ignored; CSVs + manifest.yml + corrections_applied.csv
@@ -170,6 +171,11 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
 - 2025 `pooling.csv` reproduces SAS: 20A May, July → June; Chaine-Pas April → March, July → June; Dix-milles
   April → March, May–July → April; Ouest April → Est April (no Ouest sample); Ouest March, June, July excluded
   (not weighted in SAS). Parity: `deb_mois` by zone and by gisement match (same tolerances as the landings).
+- Level `port` (step 4, `assign_port_landings()`): the port samples (zone × month), separate from the at-sea
+  samples because they are taken in other months. Same checks (sampled zones checked, others warned). A port
+  `exclude` row may name a gisement to leave out part of a zone (zone 15: Blanc-Sablon quads only); a port `pool`
+  row has no gisement and no `sample_gisement`. 2025: 20A April–July → March; 15 July → August; 15 GE77 (June,
+  July, September) and GL53 (June, July) excluded. Output `poids_debarquements.csv`.
 - Legacy equivalent: summed values typed into SAS, e.g. 2000 `17A2` esp 2:
   `when (06) deb_mois = 770.84+998.31+1233.61;` (probably May+June+July; source months were never recorded,
   must be matched against that year's Ziff monthly summary).
@@ -244,7 +250,7 @@ Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1
 | 1 | `1-Peq2025_u_se.sas` (1198 l.) | `petflq25.dat` (headers) | corrections, zone recoding, gisement chain, distance (`geo_sas.sub`), CPUE + ratio variance by zone / zone×esp / zone×nbpc×esp / ×mois / zone×gisement×esp; map exports | prep, rules, corrections, distance, estimate |
 | 2 | `2-Pei2025___.sas` (398 l.) | `petflq25.dat` (detail) | species proportions (Géant=1 / Islande=2) via length-weight regressions per zone | species, params/length_weight |
 | 3 | `3-Peq2025__t.sas` (1709 l.) | `petflq25.dat` | header checks, corrections, `z_journ` by quad, size frequencies weighted by monthly landings | sizefreq, landings, pooling |
-| 4 | `4-Peq2025__p.SAS` (806 l.) | `petfpq25.dat` | muscle weight frequencies, quad fixes per boat, port/zone tables | weightfreq |
+| 4 | `4-Peq2025__p.SAS` (806 l.) | `petfpq25.dat` | muscle weight frequencies, quad fixes per boat, port/zone tables | portsample, portweight |
 
 Tow distance (`R/distance.R`, `add_tow_distance()`): `dist_vit` = vitesse × 1852 / 60 × duree; `dist_pos` = ellipsoidal
 (WGS84) distance between start and end positions with `sf` + `lwgeom` (s2 off for the call), rounded to 0.01 m;
@@ -380,6 +386,58 @@ de traits, 58–62 = poids échantillonné (blank in 2025); both not read by SAS
   under the Est label. In peq such a choice must be explicit: pooling maps a landing (zone or gisement, month) to the
   sample (gisement, month) that represents it, with a note.
 
+### Step 4, port sampling (`R/portsample.R`, `R/portweight.R`, SAS `4-Peq2025__p.SAS`)
+**Built (2026-12-17)** as below; `main.R` section 15. Functions: `prep_port_samples()` (typ_ech, year, zone
+rules, port names, quad warning), `describe_port_samples()` (part B tables), `assign_port_landings()`
+(`pooling.R`, `level = port`), `weight_port_samples()` (species split, number landed, factors, `n_annee` by
+weight class). 2025 port pooling: 20A April–July → March; zone 15 July → August, non-Blanc-Sablon gisements
+(GE77, GL53) excluded; zone 15 September is GE77 only (excluded). 2025 results: 20A giant 65 367 kg (at_sea:
+28 kg of Iceland, not sampled at port, warned and left out), 3 306 606 landed, 19.77 g, 22.97 / lb; 18B1
+485 kg, 16 147 landed, 30.04 g.
+Parity (`test-parity-2025.R`): part B tables, per-sample mean weight and number per 500 g, and
+`Freq_poids_2025.out` match exactly (2-decimal print); mean weight and numbers per 454 / 500 g match for 20A and
+18B1 (one sample month). Not compared, by design: numbers landed (SAS formula bug, typed landings), 15 and 16A1
+mean weights over the year (two sample months, each weighted by its landings, and the SAS typed landings differ from ZIFF).
+
+- Input `petfpq25.dat`: 11 samples, 266 details, 1819 muscles (4–54 g); one species per sample. SAS keeps
+  `typ_ech = "P"`, recodes 16A → 16A1, 17A → 17A2, 18B → 18B1, fixes quads by boat (2025: only 176640 → GD77
+  matters, already in `corrections.csv`; the 20A quad fixes are already in the file).
+- Part A: header listing. Part B (not weighted): muscle counts port × zone and zone × month by species; `poids`
+  mean/min/max/n/sum by esp, esp × zone, esp × zone × mois, esp × zone × quad × no_ech; mean weight and number per
+  500 g by sample; frequency of each weight class by zone (`Freq_poids_2025.out`, `Data_Freq_zon(p).xls`).
+  Part C: weighting by typed monthly landings (`data deb`): numbers landed by zone × esp × mois and × poids
+  (`Data_N_m_pds(p).xls`), mean weight, number per 454 g / 500 g.
+- **SAS formula bugs** (to fix, not reproduce): the "2004" routine `deb_mois × (percent/100) / (poids/1000)` sums
+  share / class weight, which overstates the number landed (2025 20A: 3 670 482 reproduced exactly; landings /
+  mean weight = 3 298 943, −10 %). The older routine sums the class values unweighted and mixes kg and g: its
+  `count` and `muscle_t` are meaningless; its `poid_moy`, `nb_454g`, `nb_500g` are right. peq: number landed =
+  landings / mean muscle weight, spread over the weight classes by their counts.
+- **Step 4 typed landings disagree with step 3 and ZIFF**: 16A1 June 115 / July–Sept 1109 (step 3 and ZIFF:
+  1036 / 578); zone 15 values look copied from an earlier year (comment: PCalc_2006); 18B1 Sept 25 (ZIFF 485).
+  peq: both steps read `years/<year>/landings.csv`. Zone 15 weights only the Blanc-Sablon quads (GE74, GD76,
+  GD77): `exclude` rows for the other quads. Port samples are taken in other months than the at-sea samples:
+  their own pooling level (e.g. `level = port`).
+- **Species split (decision 2026-12-17)**: rule file `params/port_species_rules.csv` (first match wins, versioned),
+  result per zone `at_sea` (split the zone's landings by the at-sea species share by muscle weight over the year,
+  from step 3 `deb_esp` / `deb_mois`) or `port_sample` (all landings to the species sampled at port, as SAS).
+  2025: 15 and 18B1 `port_sample` (no at-sea sample), default `at_sea`. One-run override for comparisons:
+  argument `species_split` (`NULL` = rule file; `"port_sample"` or `"at_sea"` = every zone); the method used is
+  written in the outputs. Stops: `at_sea` in a zone without at-sea samples; `port_sample` with both species
+  sampled at port in the same zone × month (landings would count twice; SAS typed × 0 by hand).
+  `port_sample` reproduces only the SAS split: landed numbers still differ (ZIFF landings, fixed formula); mean
+  weight, numbers per 454 / 500 g and shares by weight class should match.
+- **Zones (decision 2026-12-17)**: port samples use the step 1 rules (`zone_rules.csv`), like the landings and
+  steps 2–3, so samples and landings share one zone definition. SAS step 4 differs (16A → 16A1 and 17A → 17A2
+  always); no 2025 effect (16A on GX04, 18B on GR32/GQ31). A port sample without quad in a zone where the quad
+  decides the zone (zones with a `quad` condition in `zone_rules.csv`, e.g. 16A, 17A) gives a **warning**
+  (with the zone rules it falls in the "otherwise" zone, e.g. 16A2, where SAS gave 16A1): fix it with a
+  correction giving the quad.
+- **Part A listing (decision 2026-12-17)**: no separate listing. The per-sample table (`poids_echantillon.csv`:
+  mean muscle weight, number per 500 g) also carries the header fields (boat, date, port code and name,
+  district, zone and quad after the rules, esp, landed weight, categories, `typ_ech`). Samples with `typ_ech`
+  other than `P` are left out with a message (count). A port code missing from `params/code_lists.csv` (34 ports
+  from the SAS format) stops the run; a blank port stays blank (SAS `port = 0`; 2025: boat 102684).
+
 ### Length-weight relations: where they come from (survey programs, `claude_context/survey_*`)
 - Legacy survey SAS (`survey_legacy/Pri23___.sas` Îles, `Irm23_16E.sas` Minganie): `proc reg outest=estimes`
   by species × zone and `outest=estimes2` by species (global 20A). Both are temporary WORK datasets used only to
@@ -453,7 +511,7 @@ Differences with SAS kept on purpose for now; no effect on 2025. Decide once old
 4. Engines with unit tests: `corrections.R`, `rules.R`.
 5. Step 1 content: 2025 zone/gisement rules as CSV, 2025 corrections, `distance.R` (`sf`, replaces `GEO_SAS.SUB`), `estimate.R`. **Done.**
 6. Parity test vs `Peq2025s__u_SE.trait.dbf` and `Peq2025s_m_*.out` (known diff: `an`). **Done** (+ listing tables).
-7. Then steps 2 (**done**) → 3 (**done**) → 4 for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
+7. Then steps 2 (**done**) → 3 (**done**) → 4 (**done**) for 2025; then work backward one year at a time, filling `valid_from`/`valid_to`.
 
 ## Environment notes
 - WSL2 (Ubuntu), R 4.5.2, renv with the project library in `renv/library`; `.Renviron` (git-ignored, see

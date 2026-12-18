@@ -89,3 +89,24 @@ test_that("read_pooling checks its rows", {
   cfg$year_dir <- tempfile("none")
   expect_error(read_pooling(cfg), "header line alone")
 })
+
+test_that("port level: samples by zone and month; a gisement exclude row leaves out part of a zone", {
+  cfg <- pool_cfg(c(
+    "port,15,,7,pool,,8,July with the August sample",
+    "port,15,GE77,6,exclude,,,not Blanc-Sablon",
+    "port,15,GE77,7,exclude,,,not Blanc-Sablon"
+  ))
+  port <- list(details = data.frame(zone = "15", mois = c(6L, 8L), nb = 5L))
+  l <- data.frame(zone = c("15", "15", "15", "15", "15", "23"), gisement = c("GD77", "GE77", "GD77", "GE77", "GD77", "X"),
+                  mois = c(6L, 6L, 7L, 7L, 8L, 6L), cod_esp = 612L, kg_muscle = c(10, 20, 30, 40, 50, 60))
+  expect_warning(a <- assign_port_landings(l, read_pooling(cfg), port, cfg),
+                 "without port samples .*23 \\(60 kg\\)")
+  expect_equal(a$status, c("sampled", "excluded", "pooled", "excluded", "sampled", "zone not sampled"))
+  expect_equal(landings_by_sample(a, "port")$kg_muscle, c(10, 80))
+
+  cfg <- pool_cfg(c("port,15,GE77,6,pool,,8,"))
+  expect_error(read_pooling(cfg), "a port row has no sample_gisement, and a gisement only to exclude it")
+  cfg <- pool_cfg()
+  expect_error(suppressWarnings(assign_port_landings(l, read_pooling(cfg), port, cfg)),
+               "no port sample that month .*15 7 \\(70 kg\\)")
+})

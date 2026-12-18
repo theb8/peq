@@ -69,15 +69,16 @@ what to do with it, as the sums typed into the SAS programs did:
 
 | Column | Meaning |
 |---|---|
-| `level` | `zone` (zone × month) or `gisement` (zone × gisement × month; zones of `params/gisement_weighting.csv`) |
-| `zone`, `gisement`, `mois` | the landing (`gisement` blank at zone level) |
+| `level` | `zone` (zone × month) or `gisement` (zone × gisement × month; zones of `params/gisement_weighting.csv`): at-sea samples (step 3); `port` (zone × month): port samples (step 4) |
+| `zone`, `gisement`, `mois` | the landing (`gisement` blank at zone level; at port level, only on an `exclude` row, to leave out part of a zone, e.g. the zone 15 quads outside Blanc-Sablon) |
 | `action` | `pool`: counted with another sample; `exclude`: not weighted |
 | `sample_gisement`, `sample_mois` | the sample it is counted with (`pool` only; may be another gisement) |
 | `note` | why (e.g. "no Ouest sample: weighted by the Est sample") |
 
 One row per landing month. In a zone with samples, a landing whose month has no sample and no row here stops the
 run; zones without any sample are only listed in a warning. A file with only the header line means nothing is
-pooled. The result is in `outputs/<year>/debarquements.csv`.
+pooled. The result is in `outputs/<year>/debarquements.csv` (at-sea samples) and
+`outputs/<year>/poids_debarquements.csv` (port samples).
 
 ## Adding a year
 

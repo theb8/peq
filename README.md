@@ -30,7 +30,7 @@ Nothing is corrected silently.
 | 11 | step 2 `2-Pei<year>___.sas` | proportion of giant and Iceland scallop in the samples |
 | 12 | step 3 `3-Peq<year>__t.sas` | zone check, sizes, dead and pre-recruit percentages |
 | 13–14 | step 3 | monthly landings (ZIFF), pooling, size frequencies weighted by the landings |
-| (to do) | step 4 `4-Peq<year>__p.SAS` | port sampling: muscle weight frequencies |
+| 15 | step 4 `4-Peq<year>__p.SAS` | port sampling: muscle weights, weighted by the landings |
 
 ## Folders
 

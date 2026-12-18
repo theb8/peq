@@ -41,6 +41,7 @@ usually a fallback with no condition. A record that matches no rule stops the ru
 | `estimate_use_rules.csv` | the CPUE tables a tow is used in: `all`, `species` (tables by species only), `none` | step 1 |
 | `zone_journ_rules.csv` | the zone expected from the quad (SAS `z_journ`), for the zone check | step 3 |
 | `prerecruit_rules.csv` | the commercial size (mm) by zone and species; below it a scallop is a pre-recruit | step 3 |
+| `port_species_rules.csv` | how a zone's landings are split between the species for the port weighting: `at_sea` (species share of the at-sea samples) or `port_sample` (all to the species sampled at port, as SAS) | step 4 |
 
 ## Other files
 
@@ -68,7 +69,9 @@ survey export at every run; after a reviewed refit, `update_length_weight()` cop
 Zones whose size frequencies are also weighted **by gisement** (SAS `data gisem`): `zone`, `note`.
 
 ### `code_lists.csv`
-Allowed codes of the coded fields of the raw files (`field`, `code`, `label`), used by `check_layout()`.
+Allowed codes of the coded fields of the raw files (`field`, `code`, `label`), used by `check_layout()`. The
+`port` codes give the port names of the port samples (from the SAS format of step 4): a port code missing here
+stops the run, so add new ports to this list.
 
 ### `field_names.csv`
 Dictionary of every field: the SAS name used in the code (`field`), the descriptive name used in the output

@@ -43,7 +43,7 @@ pds_cat,pds_cat,Poids de la catégorie,non précisé
 typ_cat,type_pds_cat,Type de poids de la catégorie (C = coquille; M = muscle),
 pds_ech,pds_ech,Poids échantillonné,non précisé
 typ_ech,type_ech,Type de mesure (P = poids; T = taille),
-poids,pds,Classe de poids du muscle,non précisé
+poids,pds,Classe de poids du muscle,g
 nb,nb_indiv,Nombre d'individus,
 lat_deb,lat_deb,Latitude début (degrés décimaux; SAS latd),degré
 lon_deb,lon_deb,Longitude début (degrés décimaux; négative = ouest; SAS longd),degré
@@ -113,4 +113,15 @@ pds_ech_musc_tot,pds_muscle_echantillon_total,Poids de muscle des pétoncles viv
 deb_mois,deb_mois,Débarquements attribués à l'échantillon (toutes espèces),kg
 deb_esp,deb_esp,Débarquements attribués à l'espèce (deb_mois x prop_pds; + ZIFF 617 pour l'Islande),kg
 facteur,facteur,Facteur d'extrapolation: nombre débarqué par pétoncle mesuré,
-n_annee,n_annee,Nombre de pétoncles débarqués dans la classe de taille (somme des mois),
+n_annee,n_annee,Nombre de pétoncles débarqués dans la classe (de taille ou de poids du muscle; somme des mois),
+port_nom,port_nom,Nom de la localité de débarquement (params/code_lists.csv),
+nb_musc,nb_muscles,Nombre de muscles mesurés,
+pds_moy,pds_muscle_moy,Poids moyen du muscle,g
+pds_min,pds_muscle_min,Poids minimal du muscle,g
+pds_max,pds_muscle_max,Poids maximal du muscle,g
+pds_musc_tot,pds_muscles_mesures,Poids total des muscles mesurés,g
+nb_454g,nb_par_454g,Nombre de muscles par 454 g (1 lb),
+nb_500g,nb_par_500g,Nombre de muscles par 500 g,
+methode,methode_especes,"Répartition des débarquements entre les espèces (at_sea = part des échantillons en mer; port_sample = tout à l'espèce échantillonnée au quai)",
+n_debarque,n_debarques,Nombre de pétoncles débarqués (débarquements / poids moyen du muscle),
+percent,pourcentage,Pourcentage des muscles de la zone et de l'espèce,%

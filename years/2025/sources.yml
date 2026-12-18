@@ -89,4 +89,9 @@ legacy_outputs:
     size: 165083
     note: 'Step 3 SAS listing (HTML): sizes, counts, dead and pre-recruit percentages
       (unweighted)'
+  listing_step4:
+    path: Echantillonnage/2025/4-SAS Output_Peq_p_2025.htm
+    sha256: 62db46d3518ceefa564cac7489122f2d666ea8dec7733709106ad721b6954ed7
+    size: 219180
+    note: Step 4 listing (port sampling)
 

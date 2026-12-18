@@ -177,3 +177,27 @@ write_output(translate_names(assigned, read_field_names(cfg$root)), cfg, "debarq
 check_species_samples(tows)
 weighted <- weight_sizes(details, assigned, cfg)
 write_tables(weighted, cfg, "ponderation")
+
+
+# ---- 15. Port sampling: muscle weights (SAS step 4) --------------------------
+# The port samples (one species each): zone from params/zone_rules.csv, port
+# names from params/code_lists.csv. Tables of the samples (not weighted):
+# muscles by port and zone, muscle weight by species, zone, month and sample,
+# frequency of each weight class. Then the samples are weighted by the
+# landings (port rows of years/<year>/pooling.csv): number of scallops landed,
+# mean muscle weight, number of muscles per 454 g and 500 g.
+# The landings are split between the species as set in
+# params/port_species_rules.csv (at_sea = species share of the at-sea samples;
+# port_sample = all to the species sampled at port, as SAS). To compare with
+# SAS for one run, use species_split = "port_sample" (every zone).
+# Writes poids_*.csv, poids_debarquements.csv and poids_ponderation_*.csv in
+# outputs/<year>/.
+# To look at a table: View(port_weighted$zone)
+
+port <- prep_port_samples(raw$poids, cfg)
+write_tables(describe_port_samples(port), cfg, "poids")
+port_assigned <- assign_port_landings(landings, pooling, port, cfg)
+write_output(translate_names(port_assigned, read_field_names(cfg$root)), cfg,
+             "poids_debarquements.csv")
+port_weighted <- weight_port_samples(port, port_assigned, weighted, cfg, species_split = NULL)
+write_tables(port_weighted, cfg, "poids_ponderation")

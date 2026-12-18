@@ -11,3 +11,13 @@ gisement,20A,Ouest,4,pool,Est,4,"No Ouest sample in 2025: SAS l. 1587 weights th
 gisement,20A,Ouest,3,exclude,,,No Ouest sample; not weighted in SAS 2025
 gisement,20A,Ouest,6,exclude,,,No Ouest sample; not weighted in SAS 2025
 gisement,20A,Ouest,7,exclude,,,No Ouest sample; not weighted in SAS 2025
+port,20A,,4,pool,,3,"SAS 4-Peq2025__p.SAS data deb: all 20A landings (March to July) in the March port sample"
+port,20A,,5,pool,,3,SAS step 4: March to July in the March port sample
+port,20A,,6,pool,,3,SAS step 4: March to July in the March port sample
+port,20A,,7,pool,,3,SAS step 4: March to July in the March port sample
+port,15,,7,pool,,8,"SAS step 4: ""juillet-août-sep"" in the August port sample"
+port,15,GE77,6,exclude,,,"SAS step 4: zone 15 weighted with the Blanc-Sablon landings only (GE74, GD76, GD77)"
+port,15,GE77,7,exclude,,,SAS step 4: Blanc-Sablon landings only
+port,15,GE77,9,exclude,,,SAS step 4: Blanc-Sablon landings only
+port,15,GL53,6,exclude,,,SAS step 4: Blanc-Sablon landings only
+port,15,GL53,7,exclude,,,SAS step 4: Blanc-Sablon landings only

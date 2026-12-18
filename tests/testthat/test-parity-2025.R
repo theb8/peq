@@ -344,3 +344,72 @@ test_that("size frequencies weighted by the landings match Peq2025__t.out", {
     expect_lt(max(abs(share$peq - share$sas)), 1e-3)
   }
 })
+
+port_2025 <- function() {
+  cfg <- load_config(2025, root = root)
+  raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
+  list(cfg = cfg, port = suppressMessages(prep_port_samples(raw$poids, cfg)))
+}
+
+test_that("step 4 tables of the port samples match the SAS listing and Freq_poids_2025.out", {
+  e <- port_2025()
+  t <- describe_port_samples(e$port)
+  listing <- source_path(e$cfg, "listing_step4", "legacy_outputs")
+  esp_name <- c(GEANT = 1L, ISLANDE = 2L)
+  compare <- function(peq, title, by) {
+    sas <- read_sas_means(listing, title)
+    sas$esp <- esp_name[sas$esp]
+    m <- merge(peq, sas, by = by)
+    expect_equal(nrow(m), nrow(sas), label = title)
+    expect_equal(m$nb_musc, m$`Sum Wgts`, label = title)
+    expect_equal(m$pds_musc_tot, m$Sum, label = title)
+    expect_lt(max(abs(m$pds_moy - m$Mean)), 0.006, label = title)  # 2 decimals printed
+    expect_equal(m$pds_min, m$Minimum, label = title)
+    expect_equal(m$pds_max, m$Maximum, label = title)
+  }
+  compare(t$esp, "pour l'ensemble des échantillons", "esp")
+  compare(t$zone, "par zone de pêche", c("esp", "zone"))
+  compare(t$zone_mois, "par Zone de pêche et Mois", c("esp", "zone", "mois"))
+  compare(t$zone_quad_echantillon, "par Zone de pêche et Quadrilatère et Numéro d'échantillon",
+          c("esp", "zone", "quad", "no_ech"))
+
+  sas <- read_sas_listing(listing, "et le nombre de muscles par 500 g par échantillon")
+  m <- merge(t$echantillon, sas, by = c("zone", "quad", "no_ech"))
+  expect_equal(nrow(m), 11)
+  expect_lt(max(abs(m$pds_moy - m$p_moy)), 1e-4)
+  expect_lt(max(abs(m$nb_500g - m$n500g)), 1e-4)
+
+  # Freq_poids_2025.out: zone esp poids count percent
+  sas <- utils::read.table(source_path(e$cfg, "freq_poids", "legacy_outputs"),
+                           col.names = c("zone", "esp", "poids", "count", "percent"))
+  m <- merge(t$freq, sas, by = c("zone", "esp", "poids"), all = TRUE)
+  expect_equal(nrow(m), nrow(sas))
+  expect_equal(m$nb, m$count)
+  expect_lt(max(abs(m$percent.x - m$percent.y)), 1e-8)
+})
+
+test_that("step 4 weighting: mean weight and muscles per 454 / 500 g match SAS", {
+  # SAS formulas are not reproduced (DESIGN.md, step 4): its number landed
+  # overstates (sum of share / class weight), and its typed landings differ
+  # from ZIFF. The mean muscle weight is the same where the zone has one sample
+  # month (20A, 18B1); 15 and 16A1 have two months, weighted differently.
+  e <- port_2025()
+  cfg <- e$cfg
+  raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
+  details <- prep_taille_detail(raw$taille$detail, prepared_tows())
+  l <- read_landings(cfg)
+  pooling <- read_pooling(cfg)
+  weighted <- weight_sizes(details, suppressWarnings(assign_landings(l, pooling, details, cfg)), cfg)
+  a <- suppressWarnings(assign_port_landings(l, pooling, e$port, cfg))
+  w <- suppressWarnings(weight_port_samples(e$port, a, weighted, cfg))$zone
+
+  sas <- read_sas_listing(source_path(cfg, "listing_step4", "legacy_outputs"),
+                          "et le nombre de muscles par 454 g (1 lb) et par 500g")
+  sas <- sas[!is.na(sas$esp) & sas$zone %in% c("20A", "18B1"), ]
+  m <- merge(w, sas, by = c("zone", "esp"))
+  expect_equal(nrow(m), 2)
+  expect_lt(max(abs(m$pds_moy - m$poid_moy)), 1e-3)
+  expect_lt(max(abs(m$nb_454g.x - m$nb_454g.y)), 1e-3)
+  expect_lt(max(abs(m$nb_500g.x - m$nb_500g.y)), 1e-3)
+  expect_setequal(w$methode[w$zone %in% c("15", "18B1")], "port_sample")
+})

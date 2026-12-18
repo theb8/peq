@@ -98,6 +98,9 @@ peq/
 `deb` = débarquement (landing), `ech` = échantillon (sample), `cat` = catégorie, `quad` = fond de pêche (fishing ground),
 `nbpc` = boat code, `typ_deb`/`typ_tr`/`typ_cat`: C = coquille (shell), M = muscle; `typ_ech`: P = poids, T = taille.
 Units (spec): taille mm, larg_m m, pds_deb/pd_trait kg (0.1), vitesse knots (0.1); duree presumably minutes (not in spec).
+Not in the spec, written `non précisé`: `pds_deb` of the **port** file (at sea: kg), `pds_cat`, `pds_ech`, `prof`.
+Every field has a unit in `field_names.csv` (non-measures: `nombre`, `code`, `texte`, …); `outputs/README.md`
+carries a copy of the table, kept in step by `test-field_names.R`.
 
 ### Checking a layout on a raw file (`check_layout()`)
 - `check_layout(path, dataset, year)` reads any raw file with the layouts valid in `year` and lists every problem:

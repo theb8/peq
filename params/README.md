@@ -76,7 +76,9 @@ stops the run, so add new ports to this list.
 ### `field_names.csv`
 Dictionary of every field: the SAS name used in the code (`field`), the descriptive name used in the output
 files (`name`), a French label (`label`) and the unit. Not versioned. Every new output column must be added here
-(a test checks the raw file fields).
+and get a unit (`nombre`, `code`, … when it is not a measure). Tests check the raw file fields, that every field
+has a unit, and that the table at the end of `outputs/README.md` is a copy of this file (copy the rows after a
+change).
 
 ## Layouts (`../layouts/`)
 

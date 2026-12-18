@@ -1,17 +1,17 @@
 field,name,label,unit
-header_id,id_entete,Numéro séquentiel de l'en-tête dans le fichier brut (ajouté par peq),
-line,ligne,Numéro de ligne dans le fichier brut (ajouté par peq),
-v1,type_enregistrement,Type de ligne (1 = en-tête; 2 = fréquence),
-nbpc,nbpc,Code de bateau,
-district,district,District de débarquement,
-jour,jour,Jour d'échantillonnage,
-mois,mois,Mois d'échantillonnage,
-an,annee,Année d'échantillonnage (2 chiffres dans le fichier),
-date,date,Date d'échantillonnage (jj/mm/aa),
-zone,zone,Zone de pêche,
-quad,fond,Fond de pêche,
-frac_ech,frac_ech,Fraction échantillonnée,
-nb_trait,nb_traits,Nombre total de traits,
+header_id,id_entete,Numéro séquentiel de l'en-tête dans le fichier brut (ajouté par peq),n° séquentiel
+line,ligne,Numéro de ligne dans le fichier brut (ajouté par peq),n° de ligne
+v1,type_enregistrement,Type de ligne (1 = en-tête; 2 = fréquence),code
+nbpc,nbpc,Code de bateau,code
+district,district,District de débarquement,code
+jour,jour,Jour d'échantillonnage,jour du mois (1–31)
+mois,mois,Mois d'échantillonnage,mois (1–12)
+an,annee,Année d'échantillonnage (2 chiffres dans le fichier),année
+date,date,Date d'échantillonnage (jj/mm/aa),date (aaaa-mm-jj)
+zone,zone,Zone de pêche,code
+quad,fond,Fond de pêche,code
+frac_ech,frac_ech,Fraction échantillonnée,fraction (0–1)
+nb_trait,nb_traits,Nombre total de traits,nombre
 la_deg_m,lat_deb_deg,Latitude début - degrés,degré
 la_min_m,lat_deb_min,Latitude début - minutes,minute
 lo_deg_m,lon_deb_deg,Longitude début - degrés (ouest),degré
@@ -21,107 +21,107 @@ la_min_r,lat_fin_min,Latitude finale - minutes,minute
 lo_deg_r,lon_fin_deg,Longitude finale - degrés (ouest),degré
 lo_min_r,lon_fin_min,Longitude finale - minutes,minute
 duree,duree,Durée du trait,minute (présumé)
-comment,comment,Commentaires,
-esp,code_esp,Code de l'espèce (1 = pétoncle géant; 2 = pétoncle d'Islande),
-no_ech,no_drp,No échantillonnage DRP,
+comment,comment,Commentaires,texte
+esp,code_esp,Code de l'espèce (1 = pétoncle géant; 2 = pétoncle d'Islande),code
+no_ech,no_drp,No échantillonnage DRP,n° d'échantillon
 larg_m,larg_engin,Largeur de l'engin,m
 pds_deb,pds_debarque,Poids total débarqué,kg (éch. en mer); non précisé (éch. au quai)
-typ_deb,type_pds_debarque,Type de poids débarqué (C = coquille; M = muscle),
-trait,no_trait,Numéro de trait,
+typ_deb,type_pds_debarque,Type de poids débarqué (C = coquille; M = muscle),code
+trait,no_trait,Numéro de trait,n° de trait
 pd_trait,pds_cap,Poids de capture du trait,kg
-typ_tr,type_pds_cap,Type de poids de capture (C = coquille; M = muscle),
+typ_tr,type_pds_cap,Type de poids de capture (C = coquille; M = muscle),code
 prof,prof,Profondeur,non précisé
 vitesse,vitesse,Vitesse,noeud
 taille,taille,Classe de taille,mm
-nb_vif,nb_vivants,Nombre de pétoncles vivants,
-nb_mort,nb_morts,Nombre de pétoncles morts,
-port,port,Localité de débarquement,
-engin,engin,Engin,
-nb_cat,nb_cat,Nombre de catégories,
-cat_ech,cat_ech,Catégorie échantillonnée,
+nb_vif,nb_vivants,Nombre de pétoncles vivants,nombre
+nb_mort,nb_morts,Nombre de pétoncles morts,nombre
+port,port,Localité de débarquement,code
+engin,engin,Engin,code
+nb_cat,nb_cat,Nombre de catégories,nombre
+cat_ech,cat_ech,Catégorie échantillonnée,n° de catégorie
 pds_cat,pds_cat,Poids de la catégorie,non précisé
-typ_cat,type_pds_cat,Type de poids de la catégorie (C = coquille; M = muscle),
+typ_cat,type_pds_cat,Type de poids de la catégorie (C = coquille; M = muscle),code
 pds_ech,pds_ech,Poids échantillonné,non précisé
-typ_ech,type_ech,Type de mesure (P = poids; T = taille),
+typ_ech,type_ech,Type de mesure (P = poids; T = taille),code
 poids,pds,Classe de poids du muscle,g
-nb,nb_indiv,Nombre d'individus,
+nb,nb_indiv,Nombre d'individus,nombre
 lat_deb,lat_deb,Latitude début (degrés décimaux; SAS latd),degré
 lon_deb,lon_deb,Longitude début (degrés décimaux; négative = ouest; SAS longd),degré
 lat_fin,lat_fin,Latitude finale (degrés décimaux),degré
 lon_fin,lon_fin,Longitude finale (degrés décimaux; négative = ouest),degré
-zone_rule,regle_zone,Règle de params/zone_rules.csv appliquée (order),
-gisement,gisement,Gisement,
-gisement_rule,regle_gisement,Règle de params/gisement_rules.csv appliquée (order),
+zone_rule,regle_zone,Règle de params/zone_rules.csv appliquée (order),n° de règle
+gisement,gisement,Gisement,code
+gisement_rule,regle_gisement,Règle de params/gisement_rules.csv appliquée (order),n° de règle
 dist_vit,dist_vitesse,Distance du trait selon vitesse et durée,m
 dist_pos,dist_positions,Distance du trait entre les positions début et fin (ellipsoïde WGS84),m
 distance,distance,Distance du trait retenue (positions si cohérentes avec la vitesse; sinon vitesse),m
-val_pos,validation_positions,Positions utilisées (OK) ou rejetées (Pos?),
-esp_rule,regle_esp,Règle de params/esp_rules.csv appliquée (order),
-estimate_use,utilisation_estimation,"Tableaux où le trait est utilisé (all = tous; species = par espèce seulement; none = aucun)",
-estimate_use_rule,regle_utilisation,Règle de params/estimate_use_rules.csv appliquée (order),
+val_pos,validation_positions,Positions utilisées (OK) ou rejetées (Pos?),code
+esp_rule,regle_esp,Règle de params/esp_rules.csv appliquée (order),n° de règle
+estimate_use,utilisation_estimation,Tableaux où le trait est utilisé (all = tous; species = par espèce seulement; none = aucun),code
+estimate_use_rule,regle_utilisation,Règle de params/estimate_use_rules.csv appliquée (order),n° de règle
 kg_tot,pds_cap_coquille,Poids de capture du trait en coquille,kg
 kg_musc,pds_muscle,Poids de muscle (capture),kg
 duree_h,duree_h,Durée du trait,heure
 effort,effort,Effort de pêche (durée x largeur de l'engin),h m
 pue,pue,PUE: poids de muscle par heure et mètre d'engin (ratio des moyennes pour un groupe),kg / h m
-n_traits,n_traits,Nombre de traits,
+n_traits,n_traits,Nombre de traits,nombre
 t_duree,duree_totale,Durée totale des traits,heure
 mm_larg,larg_engin_moy,Largeur moyenne des engins,m
 t_dist,distance_totale,Distance totale des traits,m
 pue1,pue1,PUE (ancien calcul: pds_muscle / (duree_totale x larg_engin_moy)),kg / h m
 biomasse,biomasse,Biomasse: poids de muscle par surface draguée,g / m2
 capt_h,capt_h,Capture de muscle par heure,kg / h
-varpue,var_pue,Variance de la PUE (variance d'un ratio),
+varpue,var_pue,Variance de la PUE (variance d'un ratio),(kg / h m)²
 sepue,et_pue,Erreur-type de la PUE,kg / h m
 ic1,ic_inf,Limite inférieure de l'intervalle de confiance de la PUE,kg / h m
 ic2,ic_sup,Limite supérieure de l'intervalle de confiance de la PUE,kg / h m
-n_pue,n_pue,Nombre de traits avec une PUE,
+n_pue,n_pue,Nombre de traits avec une PUE,nombre
 lon_moy,lon_moy,Longitude moyenne du début des traits (négative = ouest),degré
 lat_moy,lat_moy,Latitude moyenne du début des traits,degré
 poids_est,pds_muscle_estime,Poids de muscle d'un pétoncle selon la relation taille-poids (SAS poids; étape 2),g
 pds_tot,pds_muscle_total,Poids de muscle des pétoncles vivants (poids_est x nb_vif),g
-n_obs,n_enregistrements,Nombre d'enregistrements de taille,
-prop_nb,prop_nombre,Proportion de l'espèce en nombre de pétoncles vivants dans le groupe,
-prop_pds,prop_poids,Proportion de l'espèce en poids de muscle dans le groupe,
-z_journ,zone_selon_fond,Zone attendue selon le fond de pêche (SAS z_journ; étape 3),
-z_journ_rule,regle_zone_selon_fond,Règle de params/zone_journ_rules.csv appliquée (order),
+n_obs,n_enregistrements,Nombre d'enregistrements de taille,nombre
+prop_nb,prop_nombre,Proportion de l'espèce en nombre de pétoncles vivants dans le groupe,proportion (0–1)
+prop_pds,prop_poids,Proportion de l'espèce en poids de muscle dans le groupe,proportion (0–1)
+z_journ,zone_selon_fond,Zone attendue selon le fond de pêche (SAS z_journ; étape 3),code
+z_journ_rule,regle_zone_selon_fond,Règle de params/zone_journ_rules.csv appliquée (order),n° de règle
 taille_comm,taille_commerciale,Taille commerciale (params/prerecruit_rules.csv),mm
-taille_comm_rule,regle_taille_commerciale,Règle de params/prerecruit_rules.csv appliquée (order),
-classe,classe_taille,Classe de taille: pre = prérecrue (sous la taille commerciale); comm = commerciale (SAS gross),
-nb_tot,nb_vivants_mesures,Nombre de pétoncles vivants mesurés,
+taille_comm_rule,regle_taille_commerciale,Règle de params/prerecruit_rules.csv appliquée (order),n° de règle
+classe,classe_taille,Classe de taille: pre = prérecrue (sous la taille commerciale); comm = commerciale (SAS gross),code
+nb_tot,nb_vivants_mesures,Nombre de pétoncles vivants mesurés,nombre
 taille_moy,taille_moy,Taille moyenne des pétoncles vivants (pondérée par le nombre),mm
 taille_med,taille_med,Taille médiane des pétoncles vivants (pondérée par le nombre),mm
 taille_min,taille_min,Taille minimale des pétoncles vivants,mm
 taille_max,taille_max,Taille maximale des pétoncles vivants,mm
-vif_tot,nb_vivants_total,Nombre de pétoncles vivants,
-mort_tot,nb_morts_total,Nombre de pétoncles morts (claquettes),
+vif_tot,nb_vivants_total,Nombre de pétoncles vivants,nombre
+mort_tot,nb_morts_total,Nombre de pétoncles morts (claquettes),nombre
 mort_p,pourc_morts,Pourcentage de morts: morts / (vivants + morts) x 100,%
-vif_pre,nb_prerecrues,Nombre de prérecrues vivantes (sous la taille commerciale),
-vif_comm,nb_commerciaux,Nombre de pétoncles vivants de taille commerciale,
+vif_pre,nb_prerecrues,Nombre de prérecrues vivantes (sous la taille commerciale),nombre
+vif_comm,nb_commerciaux,Nombre de pétoncles vivants de taille commerciale,nombre
 pour_pre,pourc_prerecrues,Pourcentage de prérecrues: prérecrues / (prérecrues + commerciaux) x 100,%
-cod_esp,code_esp_ziff,Code d'espèce ZIFF (612 = pétoncles; 617 = pétoncle d'Islande),
+cod_esp,code_esp_ziff,Code d'espèce ZIFF (612 = pétoncles; 617 = pétoncle d'Islande),code
 kg_muscle,pds_muscle_debarque,Poids de muscle débarqué (ZIFF; date de capture),kg
-n_records,n_enreg_ziff,Nombre d'enregistrements ZIFF,
-source,source,Source des débarquements,
-level,niveau,Niveau de pondération (zone; gisement),
-status,statut,"Utilisation du débarquement: sampled = mois échantillonné; pooled = regroupé avec un autre échantillon; excluded = exclu; zone not sampled = zone sans échantillon",
-sample_gisement,gisement_echantillon,Gisement de l'échantillon qui représente le débarquement,
-sample_mois,mois_echantillon,Mois de l'échantillon qui représente le débarquement,
-note,note,Note (years/<année>/pooling.csv),
+n_records,n_enreg_ziff,Nombre d'enregistrements ZIFF,nombre
+source,source,Source des débarquements,texte
+level,niveau,Niveau de pondération (zone; gisement),code
+status,statut,Utilisation du débarquement: sampled = mois échantillonné; pooled = regroupé avec un autre échantillon; excluded = exclu; zone not sampled = zone sans échantillon,code
+sample_gisement,gisement_echantillon,Gisement de l'échantillon qui représente le débarquement,code
+sample_mois,mois_echantillon,Mois de l'échantillon qui représente le débarquement,mois (1–12)
+note,note,Note (years/<année>/pooling.csv),texte
 pds_ech_musc,pds_muscle_echantillon,Poids de muscle des pétoncles vivants mesurés de l'espèce (relation taille-poids de l'étape 3),kg
 pds_ech_musc_tot,pds_muscle_echantillon_total,Poids de muscle des pétoncles vivants mesurés (les deux espèces),kg
 deb_mois,deb_mois,Débarquements attribués à l'échantillon (toutes espèces),kg
 deb_esp,deb_esp,Débarquements attribués à l'espèce (deb_mois x prop_pds; + ZIFF 617 pour l'Islande),kg
-facteur,facteur,Facteur d'extrapolation: nombre débarqué par pétoncle mesuré,
-n_annee,n_annee,Nombre de pétoncles débarqués dans la classe (de taille ou de poids du muscle; somme des mois),
-port_nom,port_nom,Nom de la localité de débarquement (params/code_lists.csv),
-nb_musc,nb_muscles,Nombre de muscles mesurés,
+facteur,facteur,Facteur d'extrapolation: nombre débarqué par pétoncle mesuré,nombre débarqué / pétoncle mesuré
+n_annee,n_annee,Nombre de pétoncles débarqués dans la classe (de taille ou de poids du muscle; somme des mois),nombre
+port_nom,port_nom,Nom de la localité de débarquement (params/code_lists.csv),texte
+nb_musc,nb_muscles,Nombre de muscles mesurés,nombre
 pds_moy,pds_muscle_moy,Poids moyen du muscle,g
 pds_min,pds_muscle_min,Poids minimal du muscle,g
 pds_max,pds_muscle_max,Poids maximal du muscle,g
 pds_musc_tot,pds_muscles_mesures,Poids total des muscles mesurés,g
-nb_454g,nb_par_454g,Nombre de muscles par 454 g (1 lb),
-nb_500g,nb_par_500g,Nombre de muscles par 500 g,
-methode,methode_especes,"Répartition des débarquements entre les espèces (at_sea = part des échantillons en mer; port_sample = tout à l'espèce échantillonnée au quai)",
-n_debarque,n_debarques,Nombre de pétoncles débarqués (débarquements / poids moyen du muscle),
+nb_454g,nb_par_454g,Nombre de muscles par 454 g (1 lb),nombre / 454 g
+nb_500g,nb_par_500g,Nombre de muscles par 500 g,nombre / 500 g
+methode,methode_especes,Répartition des débarquements entre les espèces (at_sea = part des échantillons en mer; port_sample = tout à l'espèce échantillonnée au quai),code
+n_debarque,n_debarques,Nombre de pétoncles débarqués (débarquements / poids moyen du muscle),nombre
 percent,pourcentage,Pourcentage des muscles de la zone et de l'espèce,%

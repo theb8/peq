@@ -7,9 +7,9 @@ The design and the choices behind each table are in `DESIGN.md`.
 
 - Plain CSV: comma separator, decimal point, text in double quotes, **empty cell = missing value**.
 - Numbers are written at full precision (not rounded); round when presenting.
-- Column names are the **descriptive names** of `params/field_names.csv`, which also gives the French
-  label and unit of each column (glossary below). Two check files keep the SAS names: `corrections_applied.csv`
-  and `controle_zones.csv`.
+- Column names are the **descriptive names** of `params/field_names.csv`; the French label and **unit** of
+  every column are in the table at the end (**Columns and units**). Two check files keep the SAS names:
+  `corrections_applied.csv` and `controle_zones.csv`.
 - Positions in decimal degrees, longitudes **negative** (west).
 - Species (`code_esp`): 1 = pétoncle géant (giant scallop), 2 = pétoncle d'Islande (Iceland scallop).
 - Each table has one row per group of its grouping columns. A group with no data has no row.
@@ -199,8 +199,8 @@ Muscle weights measured at the port, one species per sample. Zones from `params/
 samples), port names from `params/code_lists.csv`. Muscle weights are in g.
 
 - `poids_echantillon.csv`: one row per sample with its header fields (boat, date, port and `port_nom`, district,
-  zone, quad, species, landed weight, categories) and `nb_muscles`, `pds_muscle_moy`, `pds_muscle_min`,
-  `pds_muscle_max`, `nb_par_500g`. Replaces the SAS header listing.
+  zone, quad, species, landed weight `pds_debarque` (unit not given in the spec), categories) and `nb_muscles`,
+  `pds_muscle_moy`, `pds_muscle_min`, `pds_muscle_max`, `nb_par_500g`. Replaces the SAS header listing.
 - `poids_<grouping>.csv`: `nb_muscles` (measured), `pds_muscle_moy`, `pds_muscle_min`, `pds_muscle_max`,
   `pds_muscles_mesures` (total, g).
 - `poids_port_zone.csv`: muscles measured (`nb_indiv`) by species, port and zone.
@@ -225,7 +225,143 @@ species divided by the mean muscle weight of the port sample.
 Landings of a species with no port sample in its zone and month are not weighted (warning; empty
 `n_debarques` in `poids_ponderation_facteurs.csv`).
 
-## Glossary of the grouping columns
-`zone` (fishing zone), `fond` (fishing ground, SAS `quad`), `gisement` (scallop bed, from
-`params/gisement_rules.csv`), `nbpc` (boat code), `code_esp` (species), `annee`, `mois`, `jour`, `no_trait`
-(tow number), `no_drp` (DRP sample number). Full list with French labels and units: `params/field_names.csv`.
+## Columns and units
+Every column of the output files, with its French label and unit, copied from `params/field_names.csv` (a test
+checks that this table and the CSV agree: after a change to the CSV, copy its rows here). The table also lists
+the fields of the raw files, which may not all be in an output. The two check files keep the SAS names (see
+**Checks**).
+
+Units that are not measures: `nombre` = a count; `code` = a code (zone, species, port, …; see the label);
+`n° de …` = an identifier; `texte` = free text; `proportion (0–1)` = a share, not a percentage.
+**`non précisé`** = the unit is not given in the official file spec (`Format des fichiers.doc`) and the SAS
+programs never convert the field: treat the value as it was typed. This is the case of `pds_debarque` in the
+port samples (`poids_echantillon.csv`; at sea it is in kg), `pds_cat`, `pds_ech` and `prof`.
+
+| Column | Label | Unit |
+|---|---|---|
+| `id_entete` | Numéro séquentiel de l'en-tête dans le fichier brut (ajouté par peq) | n° séquentiel |
+| `ligne` | Numéro de ligne dans le fichier brut (ajouté par peq) | n° de ligne |
+| `type_enregistrement` | Type de ligne (1 = en-tête; 2 = fréquence) | code |
+| `nbpc` | Code de bateau | code |
+| `district` | District de débarquement | code |
+| `jour` | Jour d'échantillonnage | jour du mois (1–31) |
+| `mois` | Mois d'échantillonnage | mois (1–12) |
+| `annee` | Année d'échantillonnage (2 chiffres dans le fichier) | année |
+| `date` | Date d'échantillonnage (jj/mm/aa) | date (aaaa-mm-jj) |
+| `zone` | Zone de pêche | code |
+| `fond` | Fond de pêche | code |
+| `frac_ech` | Fraction échantillonnée | fraction (0–1) |
+| `nb_traits` | Nombre total de traits | nombre |
+| `lat_deb_deg` | Latitude début - degrés | degré |
+| `lat_deb_min` | Latitude début - minutes | minute |
+| `lon_deb_deg` | Longitude début - degrés (ouest) | degré |
+| `lon_deb_min` | Longitude début - minutes | minute |
+| `lat_fin_deg` | Latitude finale - degrés | degré |
+| `lat_fin_min` | Latitude finale - minutes | minute |
+| `lon_fin_deg` | Longitude finale - degrés (ouest) | degré |
+| `lon_fin_min` | Longitude finale - minutes | minute |
+| `duree` | Durée du trait | minute (présumé) |
+| `comment` | Commentaires | texte |
+| `code_esp` | Code de l'espèce (1 = pétoncle géant; 2 = pétoncle d'Islande) | code |
+| `no_drp` | No échantillonnage DRP | n° d'échantillon |
+| `larg_engin` | Largeur de l'engin | m |
+| `pds_debarque` | Poids total débarqué | kg (éch. en mer); non précisé (éch. au quai) |
+| `type_pds_debarque` | Type de poids débarqué (C = coquille; M = muscle) | code |
+| `no_trait` | Numéro de trait | n° de trait |
+| `pds_cap` | Poids de capture du trait | kg |
+| `type_pds_cap` | Type de poids de capture (C = coquille; M = muscle) | code |
+| `prof` | Profondeur | non précisé |
+| `vitesse` | Vitesse | noeud |
+| `taille` | Classe de taille | mm |
+| `nb_vivants` | Nombre de pétoncles vivants | nombre |
+| `nb_morts` | Nombre de pétoncles morts | nombre |
+| `port` | Localité de débarquement | code |
+| `engin` | Engin | code |
+| `nb_cat` | Nombre de catégories | nombre |
+| `cat_ech` | Catégorie échantillonnée | n° de catégorie |
+| `pds_cat` | Poids de la catégorie | non précisé |
+| `type_pds_cat` | Type de poids de la catégorie (C = coquille; M = muscle) | code |
+| `pds_ech` | Poids échantillonné | non précisé |
+| `type_ech` | Type de mesure (P = poids; T = taille) | code |
+| `pds` | Classe de poids du muscle | g |
+| `nb_indiv` | Nombre d'individus | nombre |
+| `lat_deb` | Latitude début (degrés décimaux; SAS latd) | degré |
+| `lon_deb` | Longitude début (degrés décimaux; négative = ouest; SAS longd) | degré |
+| `lat_fin` | Latitude finale (degrés décimaux) | degré |
+| `lon_fin` | Longitude finale (degrés décimaux; négative = ouest) | degré |
+| `regle_zone` | Règle de params/zone_rules.csv appliquée (order) | n° de règle |
+| `gisement` | Gisement | code |
+| `regle_gisement` | Règle de params/gisement_rules.csv appliquée (order) | n° de règle |
+| `dist_vitesse` | Distance du trait selon vitesse et durée | m |
+| `dist_positions` | Distance du trait entre les positions début et fin (ellipsoïde WGS84) | m |
+| `distance` | Distance du trait retenue (positions si cohérentes avec la vitesse; sinon vitesse) | m |
+| `validation_positions` | Positions utilisées (OK) ou rejetées (Pos?) | code |
+| `regle_esp` | Règle de params/esp_rules.csv appliquée (order) | n° de règle |
+| `utilisation_estimation` | Tableaux où le trait est utilisé (all = tous; species = par espèce seulement; none = aucun) | code |
+| `regle_utilisation` | Règle de params/estimate_use_rules.csv appliquée (order) | n° de règle |
+| `pds_cap_coquille` | Poids de capture du trait en coquille | kg |
+| `pds_muscle` | Poids de muscle (capture) | kg |
+| `duree_h` | Durée du trait | heure |
+| `effort` | Effort de pêche (durée x largeur de l'engin) | h m |
+| `pue` | PUE: poids de muscle par heure et mètre d'engin (ratio des moyennes pour un groupe) | kg / h m |
+| `n_traits` | Nombre de traits | nombre |
+| `duree_totale` | Durée totale des traits | heure |
+| `larg_engin_moy` | Largeur moyenne des engins | m |
+| `distance_totale` | Distance totale des traits | m |
+| `pue1` | PUE (ancien calcul: pds_muscle / (duree_totale x larg_engin_moy)) | kg / h m |
+| `biomasse` | Biomasse: poids de muscle par surface draguée | g / m2 |
+| `capt_h` | Capture de muscle par heure | kg / h |
+| `var_pue` | Variance de la PUE (variance d'un ratio) | (kg / h m)² |
+| `et_pue` | Erreur-type de la PUE | kg / h m |
+| `ic_inf` | Limite inférieure de l'intervalle de confiance de la PUE | kg / h m |
+| `ic_sup` | Limite supérieure de l'intervalle de confiance de la PUE | kg / h m |
+| `n_pue` | Nombre de traits avec une PUE | nombre |
+| `lon_moy` | Longitude moyenne du début des traits (négative = ouest) | degré |
+| `lat_moy` | Latitude moyenne du début des traits | degré |
+| `pds_muscle_estime` | Poids de muscle d'un pétoncle selon la relation taille-poids (SAS poids; étape 2) | g |
+| `pds_muscle_total` | Poids de muscle des pétoncles vivants (poids_est x nb_vif) | g |
+| `n_enregistrements` | Nombre d'enregistrements de taille | nombre |
+| `prop_nombre` | Proportion de l'espèce en nombre de pétoncles vivants dans le groupe | proportion (0–1) |
+| `prop_poids` | Proportion de l'espèce en poids de muscle dans le groupe | proportion (0–1) |
+| `zone_selon_fond` | Zone attendue selon le fond de pêche (SAS z_journ; étape 3) | code |
+| `regle_zone_selon_fond` | Règle de params/zone_journ_rules.csv appliquée (order) | n° de règle |
+| `taille_commerciale` | Taille commerciale (params/prerecruit_rules.csv) | mm |
+| `regle_taille_commerciale` | Règle de params/prerecruit_rules.csv appliquée (order) | n° de règle |
+| `classe_taille` | Classe de taille: pre = prérecrue (sous la taille commerciale); comm = commerciale (SAS gross) | code |
+| `nb_vivants_mesures` | Nombre de pétoncles vivants mesurés | nombre |
+| `taille_moy` | Taille moyenne des pétoncles vivants (pondérée par le nombre) | mm |
+| `taille_med` | Taille médiane des pétoncles vivants (pondérée par le nombre) | mm |
+| `taille_min` | Taille minimale des pétoncles vivants | mm |
+| `taille_max` | Taille maximale des pétoncles vivants | mm |
+| `nb_vivants_total` | Nombre de pétoncles vivants | nombre |
+| `nb_morts_total` | Nombre de pétoncles morts (claquettes) | nombre |
+| `pourc_morts` | Pourcentage de morts: morts / (vivants + morts) x 100 | % |
+| `nb_prerecrues` | Nombre de prérecrues vivantes (sous la taille commerciale) | nombre |
+| `nb_commerciaux` | Nombre de pétoncles vivants de taille commerciale | nombre |
+| `pourc_prerecrues` | Pourcentage de prérecrues: prérecrues / (prérecrues + commerciaux) x 100 | % |
+| `code_esp_ziff` | Code d'espèce ZIFF (612 = pétoncles; 617 = pétoncle d'Islande) | code |
+| `pds_muscle_debarque` | Poids de muscle débarqué (ZIFF; date de capture) | kg |
+| `n_enreg_ziff` | Nombre d'enregistrements ZIFF | nombre |
+| `source` | Source des débarquements | texte |
+| `niveau` | Niveau de pondération (zone; gisement) | code |
+| `statut` | Utilisation du débarquement: sampled = mois échantillonné; pooled = regroupé avec un autre échantillon; excluded = exclu; zone not sampled = zone sans échantillon | code |
+| `gisement_echantillon` | Gisement de l'échantillon qui représente le débarquement | code |
+| `mois_echantillon` | Mois de l'échantillon qui représente le débarquement | mois (1–12) |
+| `note` | Note (years/<année>/pooling.csv) | texte |
+| `pds_muscle_echantillon` | Poids de muscle des pétoncles vivants mesurés de l'espèce (relation taille-poids de l'étape 3) | kg |
+| `pds_muscle_echantillon_total` | Poids de muscle des pétoncles vivants mesurés (les deux espèces) | kg |
+| `deb_mois` | Débarquements attribués à l'échantillon (toutes espèces) | kg |
+| `deb_esp` | Débarquements attribués à l'espèce (deb_mois x prop_pds; + ZIFF 617 pour l'Islande) | kg |
+| `facteur` | Facteur d'extrapolation: nombre débarqué par pétoncle mesuré | nombre débarqué / pétoncle mesuré |
+| `n_annee` | Nombre de pétoncles débarqués dans la classe (de taille ou de poids du muscle; somme des mois) | nombre |
+| `port_nom` | Nom de la localité de débarquement (params/code_lists.csv) | texte |
+| `nb_muscles` | Nombre de muscles mesurés | nombre |
+| `pds_muscle_moy` | Poids moyen du muscle | g |
+| `pds_muscle_min` | Poids minimal du muscle | g |
+| `pds_muscle_max` | Poids maximal du muscle | g |
+| `pds_muscles_mesures` | Poids total des muscles mesurés | g |
+| `nb_par_454g` | Nombre de muscles par 454 g (1 lb) | nombre / 454 g |
+| `nb_par_500g` | Nombre de muscles par 500 g | nombre / 500 g |
+| `methode_especes` | Répartition des débarquements entre les espèces (at_sea = part des échantillons en mer; port_sample = tout à l'espèce échantillonnée au quai) | code |
+| `n_debarques` | Nombre de pétoncles débarqués (débarquements / poids moyen du muscle) | nombre |
+| `pourcentage` | Pourcentage des muscles de la zone et de l'espèce | % |

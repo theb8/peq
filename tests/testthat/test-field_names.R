@@ -36,3 +36,22 @@ test_that("2025 raw tables translate without duplicate names", {
     }
   }
 })
+
+test_that("every field has a unit", {
+  field_names <- read_field_names(root)
+
+  expect_equal(field_names$name[is.na(field_names$unit)], character(0))
+})
+
+test_that("the columns table of outputs/README.md matches field_names.csv", {
+  field_names <- read_field_names(root)
+  readme <- readLines(file.path(root, "outputs", "README.md"), encoding = "UTF-8")
+  start <- grep("^## Columns and units", readme)
+  rows <- grep("^\\| `", readme[start:length(readme)], value = TRUE)
+  cells <- strsplit(sub("^\\| (.*) \\|$", "\\1", rows), " | ", fixed = TRUE)
+  table <- data.frame(name = gsub("`", "", vapply(cells, `[`, "", 1)),
+                      label = vapply(cells, `[`, "", 2),
+                      unit = vapply(cells, `[`, "", 3))
+
+  expect_equal(table, field_names[c("name", "label", "unit")], ignore_attr = TRUE)
+})

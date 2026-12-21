@@ -11,7 +11,11 @@ year is processed (layouts, rules, parameters, corrections, landings) is here, u
 ## Running a year
 
 1. **Once per machine**
-   - Open `peq.Rproj` in RStudio. renv installs the packages in `renv/library` (`renv::restore()` if asked).
+   - Open `peq.Rproj` in RStudio (double-click it, so R starts in the project folder). At start, R tries to
+     download and install renv itself; the packages are not in the clone (`renv/library` is not in git).
+     If R says renv is not installed (no internet, proxy), type in the console `install.packages("renv")`,
+     then restart R (Session > Restart R).
+   - Then type `renv::restore()` and answer `y`: it installs the packages of `renv.lock` in `renv/library`.
    - Copy `.Renviron.example` to `.Renviron` and set the folders of this machine: `PEQ_INPUT_ROOT` (legacy
      archive, the folder that contains `Echantillonnage/`), `PEQ_ZIFF` (ZIFF Data folder), and `PEQ_SURVEY_FITS`
      when needed. Restart R.

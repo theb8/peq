@@ -2,7 +2,7 @@
 # recording their current fingerprints.
 make_project <- function(env = parent.frame()) {
   root <- withr::local_tempdir(.local_envir = env)
-  raw <- file.path(root, "raw", "Echantillonnage")
+  raw <- file.path(root, "raw", "Echantillonnage", "data", "raw")
   dir.create(raw, recursive = TRUE)
   writeBin(charToRaw("1 header\r\n2 detail\r\n"), file.path(raw, "data.dat"))
   writeBin(charToRaw("reference"), file.path(raw, "ref.xlsx"))
@@ -11,16 +11,16 @@ make_project <- function(env = parent.frame()) {
                    file.path(root, "config.yml"))
   dir.create(file.path(root, "years", "2025"), recursive = TRUE)
   sources <- list(
-    inputs = list(taille = source_entry("Echantillonnage/data.dat",
+    inputs = list(taille = source_entry("Echantillonnage/data/raw/data.dat",
                                         file_fingerprint(file.path(raw, "data.dat")), "input")),
-    reference = list(landings = source_entry("Echantillonnage/ref.xlsx",
+    reference = list(landings = source_entry("Echantillonnage/data/raw/ref.xlsx",
                                              file_fingerprint(file.path(raw, "ref.xlsx"))))
   )
   write_sources(sources, file.path(root, "years", "2025", "sources.yml"))
   root
 }
 
-raw_file <- function(cfg, name) file.path(cfg$input_root, "Echantillonnage", name)
+raw_file <- function(cfg, name) file.path(cfg$input_root, raw_data_dir, name)
 
 test_that("check_sources passes when every file matches", {
   cfg <- load_config(2025, root = make_project())
@@ -34,7 +34,7 @@ test_that("a changed input stops the run with details and how to accept it", {
   cfg <- load_config(2025, root = make_project())
   writeBin(charToRaw("1 header\r\n2 DETAIL\r\n"), raw_file(cfg, "data.dat"))
 
-  expect_error(check_sources(cfg), "taille \\(inputs\\): Echantillonnage/data.dat -> CHANGED")
+  expect_error(check_sources(cfg), "taille \\(inputs\\): Echantillonnage/data/raw/data.dat -> CHANGED")
   expect_error(check_sources(cfg), "recorded: sha256 .*, 20 bytes\\n    found:    sha256")
   expect_error(check_sources(cfg), "accept_source\\(cfg")
 })
@@ -88,6 +88,13 @@ test_that("accept_source records a reviewed change and its history", {
   expect_equal(change$previous_sha256, previous)
   expect_equal(change$reason, "corrected at the source")
   expect_equal(cfg$sources$inputs$taille$note, "input")
+})
+
+test_that("an input outside the raw data folder stops the run", {
+  cfg <- load_config(2025, root = make_project())
+  cfg$sources$inputs$taille$path <- "Echantillonnage/2025/data.dat"
+
+  expect_error(check_sources(cfg), "taille \\(Echantillonnage/2025/data.dat\\)")
 })
 
 test_that("source_path fails on an unknown name", {

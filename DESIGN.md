@@ -18,7 +18,9 @@ rules: `CLAUDE.md`.
   instead of being copied per year.
 - **Source files are fingerprinted** in `years/<year>/sources.yml` (`check_sources()`, `R/sources.R`): sha256 of the
   bytes, size, and for text files `sha256_text` (content without CR bytes). Status per file: ok / ok, line endings
-  differ / changed / missing; letter case in names is ignored (Windows ↔ Linux, data migrations). A changed or
+  differ / changed / missing; letter case in names is ignored (Windows ↔ Linux, data migrations). **Inputs come
+  only from `Echantillonnage/data/raw`** (decision 2026-12-21; `raw_data_dir`): the year folders hold copies of
+  the recent files (identical for 2024–2025), an input elsewhere stops the run. A changed or
   missing **input** stops the run; reference files and legacy outputs only warn. A reviewed change is recorded with
   `accept_source(cfg, name, reason)`, which appends it to the entry's `changes` (date, previous sha256, reason,
   author, data folder) → history in git. The data folder is `PEQ_INPUT_ROOT` (per machine) or `input_root`.
@@ -49,7 +51,7 @@ peq/
 │   ├── pooling.csv
 │   └── corrections.csv
 ├── R/
-│   ├── config.R  layouts.R  read.R  landings.R  rules.R  corrections.R
+│   ├── config.R  sources.R  start_year.R  read.R  check_layout.R  landings.R  rules.R  corrections.R
 │   ├── prep.R  distance.R  estimate.R  species.R  length_weight.R  sizefreq.R
 │   ├── pooling.R  weighting.R  portsample.R  portweight.R  field_names.R  legacy.R
 │   ├── export.R  manifest.R
@@ -113,6 +115,8 @@ carries a copy of the table, kept in step by `test-field_names.R`.
   `params/code_lists.csv`, detail `no_ech`/`esp`/`date` differing from the header. Its `summary` (missing values,
   range or top values per field) is for judging plausibility: "0 problems" means every character is covered and
   parses, not that the field meanings are right.
+- `layout_year` (default `year`): read the file with another year's layouts, to try them before rows valid in the
+  year exist (all rows start in 2025 for now).
 - Workflow for an older year: start from the 2025 layouts (+ the earlier WIP YAML dictionaries in
   `claude_context/old_wip_peq/config/` as hypotheses), run `check_layout()`, confirm changes with that year's SAS
   `input` statements, add `valid_from`/`valid_to` rows.
@@ -120,6 +124,21 @@ carries a copy of the table, kept in step by `test-field_names.R`.
   (speed absent before 2003, even in 1996 whose lines are 168 long); 1985 → 0 problems, `larg_m`/`pds_deb`/`pd_trait`/
   `vitesse` empty; 1990 → 3 free-text lines at the top (file merge note), a letter (E/B) in header col 76 (not in the
   spec), 35 details dated one day off their header, `larg_m`/`pds_deb`/`vitesse` empty.
+
+### Starting a year (`start_year()`, `R/start_year.R`)
+- Built 2026-12-21. Run by hand once per year (not a `main.R` section): creates `years/<year>/` (stops if it
+  exists) with `sources.yml` (inputs `petflq<yy>.dat` / `petfpq<yy>.dat` found in `data/raw`, case ignored;
+  other files of the year such as `_IDM`, `_taille`, `PETFLQQ90` are listed, chosen only with `files =`; no port
+  file → `taille` only, no at-sea file → stop) and header-only `corrections.csv`, `pooling.csv`, `landings.csv`
+  (columns from `correction_columns`, `pooling_columns`, `landings_columns`).
+- Runs `check_layout()` with the layouts of the closest year that has them (`nearest_layout_year()`), writes
+  `outputs/<year>/check_layout_<dataset>_problems.csv` / `_summary.csv` and prints what is left to do, with the
+  SAS programs and outputs of `Echantillonnage/<year>/` (legacy outputs are not added to `sources.yml`: the
+  parity test registers those it uses).
+- Deliberately left to a person: extending `valid_from`/`valid_to` in `layouts/` and `params/` (the decision
+  "the 2025 rules hold in 2024"), corrections, pooling, importing the landings.
+- Trial (scratch copy, 2026-12-21): 2024 with the 2025 layouts: poids 0 problems; taille 1 problem, 42 details
+  dated 16/04/24 under a header dated 26/03/24 (from line 1168). 2001: 0 problems for both; `_IDM` files listed.
 
 ### Rules (zone, zone_journ, gisement, …)
 - **Structured columns only**, no R expressions in CSVs.

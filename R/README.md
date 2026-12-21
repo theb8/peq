@@ -15,6 +15,7 @@ it in its file.
 | `sources.R` | checksums of the raw files (`years/<year>/sources.yml`) | `check_sources()`, `accept_source()`, `source_path()` |
 | `read.R` | reading the fixed-width raw files with the layouts valid in the year | `read_all_raw()`, `read_layout()`, `valid_in()` |
 | `check_layout.R` | checking a raw file against the layouts (for older years) | `check_layout()` |
+| `start_year.R` | starting a new year: `years/<year>/` and a first layout check | `start_year()` |
 | `corrections.R` | applying `years/<year>/corrections.csv` | `read_corrections()`, `correct_all()` |
 | `prep.R` | tows: 4-digit year, date, positions in decimal degrees | `prep_taille_header()` |
 | `rules.R` | the rules engine (`params/*_rules.csv`, first match wins) | `read_rules()`, `apply_rules()`, `add_rule_column()` |
@@ -39,7 +40,10 @@ Not in the normal run; for maintenance, from the RStudio console after sections 
 - `accept_source(cfg, name, reason)`: accept a reviewed change of a raw file (`sources.yml`).
 - `import_landings(cfg)`: create or update `years/<year>/landings.csv` from ZIFF.
 - `update_length_weight(cfg, fit_ids, reason)`: copy refitted survey values into `params/length_weight.csv`.
-- `check_layout(path, dataset, year)`: check a raw file against the layouts of a year.
+- `start_year(year)`: start a new year (`years/<year>/`, layout check, list of what is left to do); no `cfg`
+  needed, see [`years/README.md`](../years/README.md).
+- `check_layout(path, dataset, year, layout_year = )`: check a raw file against the layouts of a year (or of
+  `layout_year`, to try another year's layouts).
 
 ## Conventions
 

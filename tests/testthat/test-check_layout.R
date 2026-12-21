@@ -48,6 +48,17 @@ test_that("each kind of problem is reported, all at once", {
   expect_match(out$problems$examples[out$problems$field == "nb"], "line 3: '1A'")
 })
 
+test_that("another year's layouts can be tried on a file", {
+  root <- make_root()
+  path <- file.path(root, "raw.dat")
+  writeLines(c("1123 1", "2 1 12"), path)
+
+  expect_error(suppressMessages(check_layout(path, "t", 2010, root)), "No layout rows valid in 2010")
+  expect_message(out <- check_layout(path, "t", 2010, root, layout_year = 2025),
+                 "raw.dat \\(2010\\) with the t layouts of 2025: 1 headers, 1 details, 0 problem")
+  expect_equal(nrow(out$problems), 0)
+})
+
 test_that("the 2025 raw files fit the 2025 layouts", {
   root <- testthat::test_path("..", "..")
   cfg <- load_config(2025, root = root)

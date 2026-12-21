@@ -1,3 +1,7 @@
+#' Folder of the raw files, relative to the input root: every input of
+#' sources.yml must be in it (the year folders of the archive hold copies)
+raw_data_dir <- "Echantillonnage/data/raw"
+
 #' Extensions of text files: their line endings (CRLF/LF) may change when copied
 text_extensions <- c("dat", "out", "sub", "sas", "txt", "csv")
 
@@ -51,7 +55,8 @@ file_fingerprint <- function(path) {
 #' - `changed`: content differs from what was recorded;
 #' - `missing`: file not found (letter case in names is ignored).
 #'
-#' A changed or missing **input** stops the run: results depend on it. A changed
+#' An input outside [raw_data_dir] stops the run. A changed or missing
+#' **input** stops the run: results depend on it. A changed
 #' or missing reference or legacy output only gives a warning. The message
 #' gives, for each file, the recorded and found sha256, size and date, and how
 #' to accept a reviewed change ([accept_source()]).
@@ -62,6 +67,14 @@ file_fingerprint <- function(path) {
 check_sources <- function(cfg) {
   if (is.null(cfg$sources)) {
     stop("No sources.yml for year ", cfg$year, " in ", cfg$year_dir, call. = FALSE)
+  }
+
+  inputs <- vapply(cfg$sources$inputs, function(e) e$path, character(1))
+  outside <- tolower(dirname(inputs)) != tolower(raw_data_dir)
+  if (any(outside)) {
+    stop("years/", cfg$year, "/sources.yml: input(s) not in ", raw_data_dir, ": ",
+         paste0(names(inputs)[outside], " (", inputs[outside], ")", collapse = ", "),
+         ". Raw data are read only from that folder.", call. = FALSE)
   }
 
   rows <- list()

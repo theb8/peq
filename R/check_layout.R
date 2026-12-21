@@ -12,8 +12,8 @@ read_code_lists <- function(year, root = ".") {
 
 #' Check that the layouts of a year fit a raw file
 #'
-#' Reads `path` with the layouts of `year` and lists every problem instead of
-#' stopping at the first one:
+#' Reads `path` with the layouts of `layout_year` (by default `year`) and lists
+#' every problem instead of stopping at the first one:
 #' - lines whose record type (column 1) is not 1 or 2, or a first line that is
 #'   not a header;
 #' - non-blank text in columns that no field covers;
@@ -27,10 +27,13 @@ read_code_lists <- function(year, root = ".") {
 #'
 #' @param path Raw file.
 #' @param dataset Layout name ("taille" or "poids").
-#' @param year Year whose layouts are checked.
+#' @param year Year of the data (codes of `params/code_lists.csv` valid that year).
 #' @param root Project root.
 #' @param encoding File encoding.
-check_layout <- function(path, dataset, year, root = ".", encoding = "latin1") {
+#' @param layout_year Year whose layouts are used: another year's layouts can
+#'   be tried on a file before rows valid in `year` exist (see [start_year()]).
+check_layout <- function(path, dataset, year, root = ".", encoding = "latin1",
+                         layout_year = year) {
   x <- read_lines(path, encoding)
   type <- substr(x$lines, 1, 1)
   problems <- list()
@@ -56,7 +59,7 @@ check_layout <- function(path, dataset, year, root = ".", encoding = "latin1") {
     keep <- type == if (record == "header") "1" else "2"
     lines <- x$lines[keep]
     line_no <- x$line_no[keep]
-    layout <- read_layout(dataset, record, year, root)
+    layout <- read_layout(dataset, record, layout_year, root)
 
     covered <- unlist(Map(seq, layout$start, layout$end))
     for (k in setdiff(seq_len(max(nchar(lines), 0)), covered)) {
@@ -107,7 +110,7 @@ check_layout <- function(path, dataset, year, root = ".", encoding = "latin1") {
     summary = do.call(rbind, summary)
   )
 
-  message(basename(path), " with the ", dataset, " layouts of ", year, ": ",
+  message(basename(path), " (", year, ") with the ", dataset, " layouts of ", layout_year, ": ",
           sum(type == "1"), " headers, ", sum(type == "2"), " details, ",
           nrow(result$problems), " problem(s)")
   if (nrow(result$problems) > 0) {

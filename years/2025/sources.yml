@@ -7,14 +7,14 @@
 
 inputs:
   taille:
-    path: Echantillonnage/2025/petflq25.dat
+    path: Echantillonnage/data/raw/petflq25.dat
     sha256: 97b4ee58e31820f1923bfb0c0a1cd695484b746b452c6ed2905f8be07ed2fc97
     sha256_text: 4f623af884a8f60c62aee7c5964c8bc2b3fa418ede9222d8d6520c04b4bb4912
     size: 40218
     note: At-sea sampling, individual shell length (taille); header + detail records
       (steps 1-3; SAS name Petflq25.dat)
   poids:
-    path: Echantillonnage/2025/petfpq25.dat
+    path: Echantillonnage/data/raw/petfpq25.dat
     sha256: bd38731267e6d4e962076430260d5ec9c765ba6d978c057abc92aebdd6e88fd4
     sha256_text: 4ef74a587baf668902064fc10ee81f7d8e997881a34ddf708d510b5efbe079dd
     size: 6633

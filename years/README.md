@@ -10,7 +10,8 @@ Which files of the legacy archive are used, with paths relative to the data fold
 `input_root` in `config.yml`), in three groups:
 
 - `inputs`: the raw files processed (`taille` = at-sea sampling `petflq<yy>.dat`, `poids` = port sampling
-  `petfpq<yy>.dat`);
+  `petfpq<yy>.dat`), **always from `Echantillonnage/data/raw`** (the year folders of the archive hold copies
+  of some of them; an input elsewhere stops the run);
 - `reference`: files used only to explain legacy results (e.g. `GEO_SAS.SUB`);
 - `legacy_outputs`: SAS outputs of that year, for the parity tests.
 
@@ -82,6 +83,23 @@ pooled. The result is in `outputs/<year>/debarquements.csv` (at-sea samples) and
 
 ## Adding a year
 
-There is no helper yet: start from the folder of the closest year, write the paths and checksums of the raw
-files in `sources.yml`, check the layouts with `check_layout()`, then add the corrections, landings and pooling.
-The steps will be written down when the first older year is rebuilt.
+From the RStudio console, after `pkgload::load_all(".")`:
+
+```r
+start_year(2024)
+```
+
+It creates `years/2024/` and never overwrites it (delete the folder to start again):
+
+- `sources.yml` with the raw files of the year in `Echantillonnage/data/raw` (`petflq24.dat`, `petfpq24.dat`,
+  letter case ignored) and their checksums. Other files of the year (e.g. `Petflq01_IDM.DAT`) are listed, not
+  used; to use one, give it: `start_year(2001, files = c(taille = "Petflq01_IDM.DAT"))`. A year without port
+  file gets only `taille`;
+- `corrections.csv`, `pooling.csv`, `landings.csv` with their header line only.
+
+It then checks the raw files with `check_layout()`, with the layouts valid in the year or, when there are none
+yet, those of the closest year that has some, writes the problems and field summaries to
+`outputs/<year>/check_layout_<dataset>_problems.csv` / `_summary.csv`, and lists what is left to do by hand:
+validity of the layouts and of the rules in `params/`, the corrections and pooling from that year's SAS
+programs, the landings, the legacy outputs of the parity test (the SAS files of the year are listed), then a
+run of `main.R` with that year.

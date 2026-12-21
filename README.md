@@ -35,6 +35,7 @@ Nothing is corrected silently.
 | 12 | step 3 `3-Peq<year>__t.sas` | zone check, sizes, dead and pre-recruit percentages |
 | 13–14 | step 3 | monthly landings (ZIFF), pooling, size frequencies weighted by the landings |
 | 15 | step 4 `4-Peq<year>__p.SAS` | port sampling: muscle weights, weighted by the landings |
+| 16 | | record of the run: `manifest.yml` (raw files, code version, parameters, outputs) |
 
 ## Folders
 

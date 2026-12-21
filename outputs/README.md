@@ -20,6 +20,7 @@ The design and the choices behind each table are in `DESIGN.md`.
 | File | One row per | SAS equivalent |
 |---|---|---|
 | **Checks** | | |
+| `manifest.yml` | the run (not a table): raw files, code version, parameters, outputs, see below | none |
 | `corrections_applied.csv` | raw record changed by `years/<year>/corrections.csv` | none (SAS `if … then` lines) |
 | `controle_zones.csv` | tow whose zone differs from the zone of its quad (empty = all agree) | step 3 part A print |
 | **Step 1: catch per unit effort (CPUE), at-sea sampling** | | |
@@ -65,6 +66,16 @@ The design and the choices behind each table are in `DESIGN.md`.
 Every step of the SAS processing is produced.
 
 ## Checks
+
+### `manifest.yml`
+Written last (section 16 of `main.R`): what produced the files of the folder, to trace them later or compare two
+machines. Not a table (YAML, readable as text). `run` (year, start and end time, user, machine, R version);
+`git` (commit and branch of the code; `uncommitted` lists files changed since that commit: then the commit alone
+does not say which code ran); `config` (data folders, encoding, constants); `sources` (each file of
+`sources.yml`, its status and the sha256 of the file read); `project_files` (sha256 of every file of `layouts/`,
+`params/`, `years/<year>/`); `packages` (`renv.lock` sha256, package and geodesic library versions); `outputs`
+(each file of the folder: sha256, size, `written_by_this_run`). A file not written by the run (left by an older
+run) gives a warning: delete it if it is no longer produced.
 
 ### `corrections_applied.csv`
 One row per raw record changed by a correction. Empty file: no correction that year.

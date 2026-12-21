@@ -1,7 +1,8 @@
 #' Load the run configuration for one year
 #'
 #' Reads `config.yml` and `years/<year>/sources.yml` (when present) and returns
-#' a single list with resolved paths.
+#' a single list with resolved paths. `started` (the time of the call) is the
+#' start of the run for [write_manifest()].
 #'
 #' @param year Integer year of the run.
 #' @param root Project root (directory containing `config.yml`).
@@ -13,6 +14,7 @@ load_config <- function(year, root = ".") {
 
   cfg <- yaml::read_yaml(file.path(root, "config.yml"))
   cfg$year <- year
+  cfg$started <- Sys.time()
   cfg$root <- normalizePath(root)
   cfg$input_root <- resolve_input_root(cfg$input_root)
   cfg$year_dir <- file.path(cfg$root, "years", year)

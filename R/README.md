@@ -31,6 +31,7 @@ it in its file.
 | `portweight.R` | step 4: muscle weights weighted by the landings, species split | `weight_port_samples()`, `at_sea_species_share()` |
 | `field_names.R` | descriptive column names of the outputs (`params/field_names.csv`) | `translate_names()` |
 | `export.R` | writing the CSV outputs to `outputs/<year>/` | `write_output()`, `write_tables()` |
+| `manifest.R` | record of the run (`outputs/<year>/manifest.yml`) | `write_manifest()`, `git_state()` |
 | `legacy.R` | reading the SAS listings (`.htm`), for the parity tests only | `read_sas_listing()`, `read_sas_means()` |
 
 ## Functions to run by hand

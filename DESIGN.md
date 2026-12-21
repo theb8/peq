@@ -24,7 +24,12 @@ rules: `CLAUDE.md`.
   missing **input** stops the run; reference files and legacy outputs only warn. A reviewed change is recorded with
   `accept_source(cfg, name, reason)`, which appends it to the entry's `changes` (date, previous sha256, reason,
   author, data folder) → history in git. The data folder is `PEQ_INPUT_ROOT` (per machine) or `input_root`.
-- Every run writes a **manifest** (input checksums, git commit, config used).
+- Every run writes a **manifest** (`R/manifest.R`, `main.R` section 16, built 2026-12-21):
+  `outputs/<year>/manifest.yml` with run time, user, machine, R; git commit, branch and uncommitted files (`git`
+  program, else read from `.git`: changes unknown); data folders and constants; sha256 of each source read and of
+  every file of `layouts/`, `params/`, `years/<year>/` (they define the run even uncommitted); `renv.lock` sha256,
+  package and GEOS/GDAL/PROJ versions; every output file with sha256 and `written_by_this_run` (mtime ≥ start =
+  `cfg$started`, set by `load_config()`): an older file gives a warning.
 - Outputs: plain **CSV** for now.
 - Scope for now: **Echantillonnage only**. Ziff (logbooks) is out of scope (its recent raw data lives
   outside `Commercial`, on `S:`/`\\dcqcimlna01a`).

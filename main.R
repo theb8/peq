@@ -201,3 +201,14 @@ write_output(translate_names(port_assigned, read_field_names(cfg$root)), cfg,
              "poids_debarquements.csv")
 port_weighted <- weight_port_samples(port, port_assigned, weighted, cfg, species_split = NULL)
 write_tables(port_weighted, cfg, "poids_ponderation")
+
+
+# ---- 16. Record of the run (manifest) ----------------------------------------
+# Writes manifest.yml in outputs/<year>/: which raw files were read (with their
+# checksums), which version of the code and parameters ran (git commit, and
+# any change not committed), the folders and constants used, and the list of
+# output files. It says, months later or on another machine, what produced
+# these outputs. A file of outputs/<year>/ that this run did not write (e.g.
+# from an older run) gives a warning.
+
+write_manifest(cfg, sources)

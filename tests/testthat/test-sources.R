@@ -1,6 +1,8 @@
 # Builds a throwaway project with one input, one reference file and a sources.yml
 # recording their current fingerprints.
 make_project <- function(env = parent.frame()) {
+  # the local .Renviron must not send the tests to the real data folder
+  withr::local_envvar(PEQ_INPUT_ROOT = "", .local_envir = env)
   root <- withr::local_tempdir(.local_envir = env)
   raw <- file.path(root, "raw", "Echantillonnage", "data", "raw")
   dir.create(raw, recursive = TRUE)

@@ -21,7 +21,7 @@ it in its file.
 | `rules.R` | the rules engine (`params/*_rules.csv`, first match wins) | `read_rules()`, `apply_rules()`, `add_rule_column()` |
 | `distance.R` | tow distances (ellipsoid, replaces SAS `GEO_SAS.SUB`) | `add_tow_distance()` |
 | `estimate.R` | step 1: CPUE per tow and by group (ratio estimator, variance), map positions | `add_tow_cpue()`, `estimate_cpue()`, `map_positions()` |
-| `length_weight.R` | length-weight relations (`params/length_weight.csv`), survey fits | `read_length_weight()`, `check_length_weight()`, `update_length_weight()` |
+| `length_weight.R` | length-weight relations (`params/length_weight.csv`), choice and check of the survey fits | `read_length_weight()`, `select_length_weight()`, `check_lw_selection()`, `check_length_weight()`, `update_length_weight()` |
 | `species.R` | step 2: length records, muscle weight, species proportions | `prep_taille_detail()`, `add_muscle_weight()`, `estimate_species()` |
 | `sizefreq.R` | step 3: zone check, sizes, dead and pre-recruit percentages | `check_zone_journ()`, `add_size_class()`, `estimate_sizes()` |
 | `landings.R` | step 3: monthly landings from ZIFF (`years/<year>/landings.csv`) | `import_landings()`, `read_landings()`, `check_landings()` |
@@ -40,6 +40,8 @@ Not in the normal run; for maintenance, from the RStudio console after sections 
 
 - `accept_source(cfg, name, reason)`: accept a reviewed change of a raw file (`sources.yml`).
 - `import_landings(cfg)`: create or update `years/<year>/landings.csv` from ZIFF.
+- `select_length_weight(cfg)`: choose the survey length-weight fits of the year (same year, else closest within
+  2 years, else SAS value) and write them in `params/length_weight.csv`.
 - `update_length_weight(cfg, fit_ids, reason)`: copy refitted survey values into `params/length_weight.csv`.
 - `start_year(year)`: start a new year (`years/<year>/`, layout check, list of what is left to do); no `cfg`
   needed, see [`years/README.md`](../years/README.md).

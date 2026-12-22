@@ -103,15 +103,23 @@ write_estimates(cpue, maps, cfg)
 
 
 # ---- 11. Proportion of the two species (SAS step 2) -------------------------
-# In the zones with a step 2 relation in params/length_weight.csv (2025: 19A,
-# 20A, 20F), the muscle weight of each measured scallop is estimated from its
-# length (length-weight relation; status in_use rows only). If the run stops
-# because a survey fit changed, see update_length_weight() in R/length_weight.R. Then the number and muscle weight of each
-# species, and its proportion, by zone and month; zone, month and quad; zone,
-# gisement and month. Writes especes_*.csv in outputs/<year>/.
+# Length-weight relations (params/length_weight.csv): for each zone and
+# species, the survey fit of the year, else of the closest year (at most 2
+# years away), else the value of the SAS programs. The fits are chosen once
+# per year, by hand, then reviewed and committed:
+#   select_length_weight(cfg)
+# The survey fit folder is set by PEQ_SURVEY_FITS in .Renviron. The run warns
+# if the fits now available would give another choice (e.g. a fit of the
+# year exported later), and stops if a fit used is implausible or changed.
+# Then, in the zones of params/species_zones.csv (2025: 19A, 20A, 20F), the
+# muscle weight of each measured scallop is estimated from its length, and
+# the number and muscle weight of each species, and its proportion, by zone
+# and month; zone, month and quad; zone, gisement and month. Writes
+# especes_*.csv in outputs/<year>/.
 # details = all length records of the year; weights = those with a muscle weight.
 # To look at a table: View(species$mois)
 
+check_lw_selection(cfg)
 details <- prep_taille_detail(raw$taille$detail, tows)
 weights <- add_muscle_weight(details, cfg)
 species <- estimate_species(weights)

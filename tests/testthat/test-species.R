@@ -4,6 +4,8 @@ local_params <- function(lines) {
   root <- withr::local_tempdir(.local_envir = parent.frame())
   dir.create(file.path(root, "params"))
   writeLines(lines, file.path(root, "params", "length_weight.csv"))
+  writeLines(c("valid_from,valid_to,zone,note", "2025,,20A,step 2 zone"),
+             file.path(root, "params", "species_zones.csv"))
   list(year = 2025, root = root)
 }
 
@@ -38,7 +40,7 @@ test_that("muscle weight from the length-weight relation of the zone and species
                         "2020,2024,16A1,1,2,,3,-11,in_use,legacy_sas,,old,",
                         "2025,,16A1,1,3,,3,-11,in_use,legacy_sas,,step 3,"))
   out <- suppressMessages(add_muscle_weight(prep_taille_detail(detail, tows), cfg))
-  expect_equal(out$line, c(2L, 3L, 5L))                  # 16A1: no step 2 relation in 2025
+  expect_equal(out$line, c(2L, 3L, 5L))                  # 16A1: not a step 2 zone (species_zones.csv)
   expect_equal(out$poids_est, exp(c(3 * log(100) - 11, 3 * log(110) - 11, 2.9 * log(60) - 10)))
   expect_equal(out$pds_tot, out$poids_est * c(2, 3, 4))
 })

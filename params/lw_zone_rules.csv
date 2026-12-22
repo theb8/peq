@@ -1,0 +1,4 @@
+valid_from,valid_to,order,zone,result,result_field,note
+2025,,10,20F,20A,,"20F takes the 20A survey fits (SAS 2025 steps 2 and 3 give 20F the 20A relations)"
+2025,,20,16D,16E,,"16D takes the 16E survey fits (3-Peq2025__t.sas l. 1308: 16D and 16E, ""Recherche 2010 Extérieur"")"
+2025,,99,,,zone,"otherwise the survey fits of the zone itself"

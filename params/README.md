@@ -41,29 +41,56 @@ usually a fallback with no condition. A record that matches no rule stops the ru
 | `estimate_use_rules.csv` | the CPUE tables a tow is used in: `all`, `species` (tables by species only), `none` | step 1 |
 | `zone_journ_rules.csv` | the zone expected from the quad (SAS `z_journ`), for the zone check | step 3 |
 | `prerecruit_rules.csv` | the commercial size (mm) by zone and species; below it a scallop is a pre-recruit | step 3 |
+| `lw_zone_rules.csv` | the survey zone whose length-weight fits a commercial zone takes (20F → 20A, 16D → 16E; otherwise its own) | `select_length_weight()` |
 | `port_species_rules.csv` | how a zone's landings are split between the species for the port weighting: `at_sea` (species share of the at-sea samples) or `port_sample` (all to the species sampled at port, as SAS) | step 4 |
 
 ## Other files
 
 ### `length_weight.csv`: length-weight relations
 Muscle weight (g) = exp(`slope` × log(length in mm) + `intercept`). Keeps **every relation ever used**, one row
-each; rows are never deleted.
+each: the values of the SAS programs (`legacy_sas`, never deleted) and the survey fits chosen for each year
+(`survey_fit`, written by `select_length_weight()`).
+
+**Which relation a year uses**, for each zone and species (decision 2026-12-21):
+1. the survey fit of the zone (whole zone, `s_zone` = `global`) of the same year;
+2. else the fit of the closest year at most 2 years away (`max_gap` in `config.yml`); when two years are as
+   close (e.g. 2019 and 2021 for 2020), the mean of the two;
+3. else the SAS value of the year (`legacy_sas` row).
+
+A commercial zone may take the fits of another survey zone (`lw_zone_rules.csv`). One relation serves both steps.
+The fits must be plausible (`r2`, `n`, slope range in `config.yml`), otherwise the run stops: fix the fit in the
+survey program.
+
+Once per year, after the survey exports of the years around it exist (`PEQ_SURVEY_FITS`):
+
+```r
+select_length_weight(cfg)
+```
+
+It prints what each zone and species uses and writes the chosen fits as `survey_fit` rows valid in that year only
+(replacing the earlier ones of that year); review and commit the file. Each run checks these rows against the
+export, and warns if the fits now available would give another choice (e.g. the fit of the year was exported
+later): run `select_length_weight(cfg)` again to accept it.
 
 | Column | Meaning |
 |---|---|
 | `zone`, `esp` | zone and species (1 giant, 2 Iceland) |
-| `step` | SAS step that uses it: 2 (species proportions), 3 (weighting), blank = both |
+| `step` | SAS step that uses it: 2 (species proportions), 3 (weighting), blank = both (always blank for `survey_fit`) |
 | `s_zone` | part of the survey zone the relation comes from (global, Centre, Ext…), for information |
 | `slope`, `intercept` | coefficients (natural log) |
 | `status` | `in_use` or `archived` (never used, kept as a record) |
 | `origin` | `legacy_sas` (copied from the SAS programs) or `survey_fit` (fit exported by the survey programs) |
-| `fit_id` | for a `survey_fit`: its identifier in the survey export (`lw_fits_*.csv`) |
+| `fit_id` | for a `survey_fit`: its identifier in the survey export (`lw_fits_*.csv`); two joined by ` + ` for a mean |
 | `source` | where the values come from (program, line, SAS comment) |
 | `updated` | date, reason and author of the last change of the row |
 
-A zone and species may have only one `in_use` relation per step and year. To replace a relation: set the old
-row to `archived` (with the reason in `updated`) and add the new one. `survey_fit` rows are checked against the
-survey export at every run; after a reviewed refit, `update_length_weight()` copies the new values.
+A zone and species may have only one `in_use` SAS relation per step and year, and one `survey_fit` row per year;
+the `survey_fit` row takes precedence. To replace a SAS relation: set the old row to `archived` (with the reason
+in `updated`) and add the new one. After a reviewed refit of a survey year, `update_length_weight()` copies the
+new values into every row that uses that fit (all years).
+
+### `species_zones.csv`
+Zones of the species proportions (SAS step 2, `if zone in(...)`): `zone`, `note`. 2025: 19A, 20A, 20F.
 
 ### `gisement_weighting.csv`
 Zones whose size frequencies are also weighted **by gisement** (SAS `data gisem`): `zone`, `note`.

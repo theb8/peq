@@ -37,12 +37,27 @@ prep_taille_detail <- function(detail, tows) {
   details
 }
 
+#' Zones of the species proportions (SAS step 2)
+#'
+#' `params/species_zones.csv`, rows valid in the year (SAS step 2
+#' `if zone in(...)`). Stops if there is none.
+#'
+#' @param cfg Configuration from [load_config()].
+species_zones <- function(cfg) {
+  file <- file.path(cfg$root, "params", "species_zones.csv")
+  x <- utils::read.csv(file, colClasses = "character", na.strings = "", encoding = "UTF-8",
+                       strip.white = TRUE)
+  x$valid_from <- suppressWarnings(as.numeric(x$valid_from))
+  x$valid_to <- suppressWarnings(as.numeric(x$valid_to))
+  zones <- unique(valid_in(x, cfg$year)$zone)
+  if (length(zones) == 0) stop("No zone valid in ", cfg$year, " in ", file, call. = FALSE)
+  zones
+}
+
 #' Muscle weight of the measured scallops (SAS step 2)
 #'
-#' Keeps the length records of the zones that have a step 2 length-weight
-#' relation in use (`params/length_weight.csv`, see [read_length_weight()];
-#' 2025: 19A, 20A, 20F, as SAS `if zone in(...)`)
-#' and a length, and adds:
+#' Keeps the length records of the zones of `params/species_zones.csv`
+#' (2025: 19A, 20A, 20F, as SAS `if zone in(...)`) that have a length, and adds:
 #' - `poids_est`: muscle weight of one scallop of that length (g), from the
 #'   relation of its zone and species (SAS `poids`);
 #' - `pds_tot` = `poids_est` x `nb_vif` (g).
@@ -53,7 +68,7 @@ prep_taille_detail <- function(detail, tows) {
 #' @param cfg Configuration from [load_config()].
 add_muscle_weight <- function(details, cfg) {
   lw <- read_length_weight(cfg, step = 2)
-  details <- details[details$zone %in% lw$zone & !is.na(details$taille), ]
+  details <- details[details$zone %in% species_zones(cfg) & !is.na(details$taille), ]
   i <- match(paste(details$zone, details$esp), paste(lw$zone, lw$esp))
   details$poids_est <- exp(log(details$taille) * lw$slope[i] + lw$intercept[i])
   details$pds_tot <- details$poids_est * details$nb_vif

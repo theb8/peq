@@ -3,8 +3,17 @@
 
 root <- testthat::test_path("..", "..")
 
-prepared_tows <- function() {
+# SAS used the relations typed in its programs: the parity tests use the
+# legacy_sas rows of params/length_weight.csv, not the survey fits chosen for
+# 2025 (select_length_weight(); their effect is an accepted difference).
+parity_config <- function() {
   cfg <- load_config(2025, root = root)
+  cfg$use_survey_fits <- FALSE
+  cfg
+}
+
+prepared_tows <- function() {
+  cfg <- parity_config()
   raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
   tows <- prep_taille_header(raw$taille$header)
   tows <- suppressMessages(add_rule_column(tows, cfg, "zone"))
@@ -12,7 +21,7 @@ prepared_tows <- function() {
 }
 
 legacy_tows <- function() {
-  cfg <- load_config(2025, root = root)
+  cfg <- parity_config()
   foreign::read.dbf(source_path(cfg, "trait_dbf", "legacy_outputs"), as.is = TRUE)
 }
 
@@ -36,7 +45,7 @@ test_that("step 1 tows: positions, zone and gisement match SAS", {
 
 test_that("step 1 tow distances match the SAS listing", {
   # SAS: GEO_SAS.SUB (Hradilek, Clarke 1866); peq: WGS84 ellipsoid -> a few cm apart.
-  cfg <- load_config(2025, root = root)
+  cfg <- parity_config()
   tows <- suppressMessages(add_tow_distance(prepared_tows(), cfg))
   sas <- read_sas_listing(source_path(cfg, "listing_step1", "legacy_outputs"),
                           "Impression des distances")
@@ -58,7 +67,7 @@ test_that("step 1 tow distances match the SAS listing", {
 })
 
 estimated <- function() {
-  cfg <- load_config(2025, root = root)
+  cfg <- parity_config()
   tows <- suppressMessages(add_tow_cpue(add_tow_distance(prepared_tows(), cfg), cfg))
   cpue <- suppressMessages(estimate_cpue(tows, cfg))
   list(cfg = cfg, tows = tows, cpue = cpue, maps = map_positions(tows, cpue))
@@ -146,7 +155,7 @@ test_that("step 1 map exports match the SAS .out files", {
 test_that("step 2 species tables match the SAS listing", {
   # SAS prints 20A and 20F together ("Zone 20A"); 2025 has no 20F or 19A sample,
   # so the 20A tables of peq are compared directly. Sums printed to ~8 digits.
-  cfg <- load_config(2025, root = root)
+  cfg <- parity_config()
   raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
   details <- prep_taille_detail(raw$taille$detail, prepared_tows())
   species <- suppressMessages(estimate_species(suppressMessages(add_muscle_weight(details, cfg))))
@@ -174,7 +183,7 @@ test_that("step 3 sizes, counts and mortality match the SAS listing", {
   # SAS prints formatted species and months; means 2 decimals, percentages 5
   # significant digits. SAS prints the dead scallops per tow and size class;
   # peq per tow (summed here).
-  cfg <- load_config(2025, root = root)
+  cfg <- parity_config()
   raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
   details <- suppressMessages(add_size_class(prep_taille_detail(raw$taille$detail, prepared_tows()), cfg))
   out <- suppressMessages(estimate_sizes(details))
@@ -258,7 +267,7 @@ test_that("landings (years/2025/landings.csv, from ZIFF) match the values typed 
   # sampled month. peq: ZIFF summed by month of capture.
   # Accepted differences: 20A March is 180 kg higher in the ZIFF file used
   # (36 675 vs 36 495: ZIFF correction after the SAS run, presumably).
-  cfg <- load_config(2025, root = root)
+  cfg <- parity_config()
   l <- read_landings(cfg)
   kg <- function(zone, mois, gisement = NULL) {
     keep <- l$zone == zone & l$mois %in% mois
@@ -289,7 +298,7 @@ test_that("landings by sample (pooling.csv) match the deb_mois typed in SAS step
   # SAS data pond2 (by zone) and pondgis (by gisement), before the species
   # split. Same accepted differences as the landings test above (20A March;
   # records near the Dix-milles / Chaine-Pas line).
-  cfg <- load_config(2025, root = root)
+  cfg <- parity_config()
   raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
   details <- prep_taille_detail(raw$taille$detail, prepared_tows())
   a <- suppressWarnings(assign_landings(read_landings(cfg), read_pooling(cfg), details, cfg))
@@ -324,7 +333,7 @@ test_that("size frequencies weighted by the landings match Peq2025__t.out", {
   # share comes from the split (SAS 0.0016 / 0.0211 typed, peq 0.0002 / 0.0020)
   # and peq uses the step 2 Iceland relation for step 3 (SAS 3.21191 / -9.90759
   # gives 124 g at 98 mm).
-  cfg <- load_config(2025, root = root)
+  cfg <- parity_config()
   raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
   details <- prep_taille_detail(raw$taille$detail, prepared_tows())
   a <- suppressWarnings(assign_landings(read_landings(cfg), read_pooling(cfg), details, cfg))
@@ -346,7 +355,7 @@ test_that("size frequencies weighted by the landings match Peq2025__t.out", {
 })
 
 port_2025 <- function() {
-  cfg <- load_config(2025, root = root)
+  cfg <- parity_config()
   raw <- suppressMessages(correct_all(suppressMessages(read_all_raw(cfg)), read_corrections(cfg))$raw)
   list(cfg = cfg, port = suppressMessages(prep_port_samples(raw$poids, cfg)))
 }

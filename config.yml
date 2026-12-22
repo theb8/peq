@@ -32,3 +32,14 @@ constants:
     max: 1.25
   # Confidence interval multiplier.
   ci_multiplier: 1.96
+  # Survey length-weight fits (params/length_weight.csv, select_length_weight()):
+  # a year uses the fit of the same year, else of the closest year at most
+  # max_gap years away (mean of two equally close years), else the SAS value.
+  # A fit is used only if plausible: r2 >= min_r2, n >= min_n and
+  # slope_min <= slope <= slope_max; otherwise the run stops.
+  length_weight:
+    max_gap: 2
+    min_r2: 0.9
+    min_n: 10
+    slope_min: 2.5
+    slope_max: 3.5

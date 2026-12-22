@@ -48,6 +48,8 @@ peq/
 │   ├── zone_rules.csv
 │   ├── zone_journ_rules.csv
 │   ├── length_weight.csv     # every length-weight relation (legacy SAS + survey fits), see below
+│   ├── lw_zone_rules.csv     # survey zone whose fits a commercial zone takes
+│   ├── species_zones.csv     # zones of step 2
 │   ├── code_lists.csv
 │   └── field_names.csv      # SAS field name → descriptive name, French label, unit
 ├── years/<year>/             # only what is truly specific to one year
@@ -221,6 +223,8 @@ carries a copy of the table, kept in step by `test-field_names.R`.
 ### Parity with legacy
 - Each rebuilt year gets a test comparing peq outputs with the legacy `.out`/`.dbf`, within a stated tolerance.
 - **Known legacy bugs are fixed, not reproduced**; each accepted difference is listed in that year's test.
+- Parity tests use the SAS length-weight relations (`cfg$use_survey_fits = FALSE`): the survey fits are a
+  parameter change, not a code difference; their effect is measured separately.
 - `tests/testthat/test-parity-2025.R`: step 1 tows (positions, zone, gisement) match `Peq2025s__u_SE.trait.dbf` on all
   32 rows (positions within 1e-5°, the .dbf rounding).
 - Tows sampled twice (one sample per species: same nbpc/date/trait, esp 1 and 2): SAS step 1 drops the esp = 2 copy
@@ -263,7 +267,8 @@ carries a copy of the table, kept in step by `test-field_names.R`.
   2025).
 - Muscle weight (`add_muscle_weight()`): step 2 relations of `params/length_weight.csv` (see Length-weight relations in peq):
   `poids_est` = exp(slope × log(taille) + intercept) g (SAS `poids`, renamed: `poids` is the port weight class),
-  `pds_tot` = `poids_est` × `nb_vif`. Zones kept = zones of the file (2025: 19A, 20A, 20F, = SAS `if zone in(...)`).
+  `pds_tot` = `poids_est` × `nb_vif`. Zones kept = `params/species_zones.csv` (2025: 19A, 20A, 20F, = SAS `if zone in(...)`; before 2026-12-21: the
+  zones with a step 2 relation, which no longer works once one survey relation serves both steps).
   2025 relations: 20A/20F giant 2022, Iceland 2019; 19A 2006 (commented 18B/16A1 relations not ported).
 - Tables (`species_tables`): zone × mois × esp; zone × mois × quad × esp; zone × gisement × mois × esp, with `n_obs`
   (SAS N Obs), sums of `nb_vif`, `pds_tot`. Outputs `especes_<table>.csv`.
@@ -515,8 +520,26 @@ mean weights over the year (two sample months, each weighted by its landings, an
     survey fit replaces them: switching = `archived` on the old row, `in_use` on the new one.
   - `step`: 2, 3 or blank (both). Needed because SAS steps 2 and 3 use different 20A relations in 2025.
   - `s_zone`: part of the survey zone the fit comes from (Centre, Ouest, Ext, global…), for information.
-- `read_length_weight(cfg, step)`: rows `in_use`, valid in the year, for that step; exactly one per zone × esp,
-  else the run stops. Step 2 keeps the zones that have a step 2 relation (2025: 19A, 20A, 20F).
+- `read_length_weight(cfg, step)`: rows `in_use`, valid in the year; a `survey_fit` row (step blank, both steps)
+  takes precedence over the `legacy_sas` rows of that step for its zone × esp; at most one of each per
+  zone × esp, else the run stops. `cfg$use_survey_fits = FALSE` keeps only the SAS values (parity tests).
+- **Selection rule (decision 2026-12-21)**, per zone × esp of a year: (1) survey fit of the same year, zone
+  level (`s_zone = global`, never a sub-zone); (2) else the closest year within `max_gap` = 2 years inclusive
+  (2020 → 2018–2022); two years equally close (2019 and 2021) → mean of slopes and intercepts (= geometric mean
+  of the predicted weights, the model being linear in log weight); (3) else the SAS value of the year. One
+  relation for both steps. A commercial zone takes the fits of the survey zone given by `params/lw_zone_rules.csv`
+  (2025: 20F → 20A, 16D → 16E, as SAS borrowed them). Plausibility (`config.yml` `constants: length_weight:`
+  r2 ≥ 0.9, n ≥ 10, slope 2.5–3.5, `check_fit_plausibility()`): an implausible fit stops the selection and the
+  run (a bad 2024 20A export, slope −0.2 and r² 0.02, was caught only by eye before it was replaced).
+- `select_length_weight(cfg)` writes the choice as `survey_fit` rows valid in that year only (`fit_id`
+  `a + b` for a mean, `source` says same year / closest / mean), replacing that year's earlier rows; written,
+  not recomputed at each run, so a rerun of an old year does not change silently when a new survey year is
+  exported. `check_lw_selection(cfg)` (`main.R` section 11) warns when the current export would give another
+  choice. Zones considered: those with a relation in use in the year, those named in `lw_zone_rules.csv`, and
+  those with a fit within the gap.
+- 2025 trial (scratch copy, 2026-12-21): 16E/16D and 16F Iceland → 2025 fits, 20A/20F giant → mean of 2024 and
+  2026; others stay SAS (no 20A Iceland fit). Outputs: 20A giant n landed −1.7 %, 20A Iceland −1.8 % (implicit
+  species split), step 2 20A giant muscle weight −1 to −2 %; port unchanged; 16E/16F not sampled in 2025.
 - 2025 content: all relations of `2-Pei2025___.sas` (l. 188–206) and `3-Peq2025__t.sas` (l. 1304–1340) as
   `legacy_sas`: the active ones `in_use` from 2025 (earlier years to fill when rebuilt), the commented-out ones
   `archived` (15, 16G/H/I, 17A2, 18B/18C 2004, 20C 2008, 20D 2005, 20A Centre 2005 by quad, 18B/16A1 2022).
@@ -552,10 +575,8 @@ Differences with SAS kept on purpose for now; no effect on 2025. Decide once old
 - **Zone recoding differs between steps.** Step 1: 16A → 16A1 (GX03/GX04) / 16A2, 17A → 17A1 / 17A2, 18B → 18B1.
   Step 3 (`combine`): only 16A + GX04 → 16A1 (16A + GX03 stays 16A), 17A kept, 18B → 18B1 / 18B2 by quad. peq uses
   the step 1 zones everywhere; no 2025 effect (16A GX04, 20A). The zone check flags an 18B tow in an 18B2 quad.
-- **Length-weight relations of step 3**: the 2025 SAS values are in `params/length_weight.csv`; which survey fit
-  replaces which legacy relation (survey year, sub-zone or global, one relation for both steps?) is still to decide
-  once the survey export exists. First: 20A/20F Iceland step 3, temporarily the step 2 relation (see Known legacy
-  bugs).
+- ~~Length-weight relations of step 3~~: decided 2026-12-21 (selection rule, see Length-weight relations in peq).
+  20A/20F Iceland has no survey fit: it keeps the temporary step 2 SAS relation.
 - **Sampling fraction across tows**: the weighting adds the counts of all tows of a sample, whatever their
   `frac_ech` (as SAS). Only the per-species samples of one tow are checked.
 

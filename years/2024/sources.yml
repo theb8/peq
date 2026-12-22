@@ -1,0 +1,21 @@
+# Raw files used for this year. Paths are relative to the data folder (input_root in
+# config.yml, or PEQ_INPUT_ROOT); letter case in names is ignored.
+# Checked before every run (check_sources): sha256 of the bytes, size, and for text files
+# sha256_text (content without line endings, so a CRLF/LF change is not a data change).
+# A changed input stops the run; record a reviewed change with accept_source().
+# Written by write_sources(): edit with care, comments other than this header are lost.
+
+inputs:
+  taille:
+    path: Echantillonnage/data/raw/petflq24.dat
+    sha256: 373b7476ab6d1ae1cfd459990b5fa14ecb11ec4a4d5a1fdba9445db2f74ba724
+    sha256_text: a9208ab5208dfce2fd173bd390a1d4e2e1d32ee6b747595ff42cedc7a0848571
+    size: 49174
+    note: At-sea sampling, individual shell length (taille); header + detail records
+  poids:
+    path: Echantillonnage/data/raw/petfpq24.dat
+    sha256: a24b43f4022c1a86a6da942cae1544885a4e4701f742feb84a0820a981b62903
+    sha256_text: 0ffed3930ccd50f81f8198a68834d54988c31096561971ef7d42ecdd3235c94c
+    size: 9337
+    note: Port sampling, individual muscle weight (poids); header + detail records
+

@@ -121,7 +121,7 @@ check_layout(file, "taille", 2024, layout_year = 2025)
 ```
 
 **3. Type the corrections** in `years/2024/corrections.csv`: errors in individual records, from the SAS programs of
-the year or from the layout check. Lengths or muscle weights that must not be used (e.g. they belong to another tow)
+the year or from the layout check. Lengths, muscle weights or whole tows that must not be used (e.g. they belong to another tow)
 go in `years/2024/exclusions.csv`. Leave only the header line if there are none.
 
 **4. Import the landings** (needs `PEQ_ZIFF` in `.Renviron`)

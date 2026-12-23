@@ -196,7 +196,7 @@ start_year_todo <- function(cfg, checks, layout_years) {
     "     their validity or add rows, from the ", year, " SAS programs. The run stops on a\n",
     "     record no rule matches.\n",
     "  3. years/", year, "/corrections.csv and pooling.csv: from the ", year, " SAS programs;\n",
-    "     exclusions.csv: detail lines to leave out (e.g. they belong to another tow).\n",
+    "     exclusions.csv: detail lines, or whole tows and samples, to leave out.\n",
     "  4. years/", year, "/landings.csv: import_landings(cfg) when ZIFF has the year, else typed\n",
     "     by hand with their source.\n",
     "  5. Parity test: register the legacy outputs it uses in sources.yml (legacy_outputs).\n",

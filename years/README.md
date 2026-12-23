@@ -45,28 +45,31 @@ The run stops if the key matches another number of records than `n_expected`, or
 `old_value`: the raw data changed since the correction was written, and someone must review it. A rule that
 applies to every record meeting a condition belongs in a `params/*_rules.csv` file instead.
 
-## `exclusions.csv`: length or muscle weight lines left out
+## `exclusions.csv`: lines, tows or samples left out
 
-`corrections.csv` changes headers; this file leaves out **detail lines**, e.g. lengths that belong to another tow.
-The raw file is not changed. One exclusion per row, applied after the corrections. Every line left out is listed in
-`outputs/<year>/exclusions_applied.csv` (raw file, line number, content, reason).
+`corrections.csv` changes headers; this file leaves records out: **detail lines** (e.g. lengths that belong to another
+tow) or **whole tows and port samples**. The raw file is not changed. One exclusion per row, applied after the
+corrections. What is left out is listed in `outputs/<year>/exclusions_applied.csv` (raw file, line number, reason).
 
 | Column | Meaning |
 |---|---|
 | `dataset` | `taille` (at-sea file) or `poids` (port file) |
+| `record` | `detail`: only the length or muscle weight lines selected; `header`: the tow or port sample itself, with all its lines |
 | `nbpc`, `no_ech`, `trait` | boat, sample, tow **of the header**; blank = any (no `trait` in the port file) |
-| `field`, `value` | only the lines with this value in this field of the detail line (e.g. `date`, `16/04/24`, written as in the raw file); both blank = every line of the sample |
-| `n_expected` | number of lines this must select |
+| `field`, `value` | only the records with this value in this field, of the detail line (`detail`; e.g. `date`, `16/04/24`, written as in the raw file) or of the header (`header`; e.g. `mois`, `10`); both blank = no other condition |
+| `n_expected` | number of detail lines (`detail`) or of tows / samples (`header`) this must select |
 | `reason`, `author` | why (required), who |
 
-Example: the 42 lengths dated 16/04/24 under the header of sample 38, dated 26/03/24:
+Examples (2024): the 42 lengths dated 16/04/24 under the header of sample 38, dated 26/03/24; the 12 October tows of
+boat 17098:
 
 ```
-taille,176708,38,17,date,16/04/24,42,"Dated 16/04/24 under a tow of 26/03/24: other tow, not identified",name
+taille,detail,176708,38,17,date,16/04/24,42,"Dated 16/04/24 under a tow of 26/03/24: other tow, not identified",name
+taille,header,17098,,,mois,10,12,"No fishing in October 2024 for this boat in ZIFF, VMS or purchase slips",name
 ```
 
-The run stops if a row selects another number of lines than `n_expected`, or a line already left out by another row.
-The tow itself stays: its CPUE does not change. Edit this file in a text editor: Excel rewrites the dates.
+The run stops if a row selects another number of records than `n_expected`, or a line already left out by another row.
+With `detail` the tow itself stays: its CPUE does not change. With `header` the tow or sample is used nowhere. Edit this file in a text editor: Excel rewrites the dates.
 
 ## `landings.csv`: monthly landings (step 3 weighting)
 

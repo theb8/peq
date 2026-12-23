@@ -176,16 +176,22 @@ carries a copy of the table, kept in step by `test-field_names.R`.
 - Sample date reassignment (e.g. 2000: `if zone="16F" and mois=05 and jour in(29,30,31) then mois=6;`) is a correction on `mois`.
 
 ### Exclusions (`years/<year>/exclusions.csv`, `R/exclusions.R`)
-- Built 2026-12-22. Leaves **detail lines** out (corrections only change headers). Columns: `dataset, nbpc, no_ech,
-  trait, field, value, n_expected, reason, author`: header key (blank = any, after the corrections) and one field
-  value of the detail line. Same fail-loudly rule: another number of lines than `n_expected` stops the run.
-- Log: `outputs/<year>/exclusions_applied.csv`, one row per line left out, rewritten at each run. Not in
+- Built 2026-12-22, whole tows added 2026-12-23. Leaves records out (corrections only change headers). Columns:
+  `dataset, record, nbpc, no_ech, trait, field, value, n_expected, reason, author`: header key (blank = any, after
+  the corrections) and one field value. `record = detail`: detail lines, `field` of the line, the header (tow) stays,
+  CPUE unchanged. `record = header`: tows or port samples with all their lines, `field` of the header, `n_expected` =
+  number of headers. Same fail-loudly rule: another number of records than `n_expected`, or a record left out
+  twice, stops the run.
+- Log: `outputs/<year>/exclusions_applied.csv`, one row per line or header left out (`n_detail` lines with it), rewritten at each run. Not in
   `check_layout_*_problems.csv`: that one is written once by `start_year()`, one row per type of problem, and
   describes the raw file, not what a run did.
-- The header (tow) stays: CPUE unchanged. A parity test with SAS must not apply them (SAS uses every line).
-- Case it was built for (2024, sample 38, boat 176708, tow 17, header 26/03/24): 42 of its 99 length lines are dated
+- Parity tests with SAS: apply only the exclusions that SAS also makes (2024: the `header` rows, not the `detail` row).
+- Detail case (2024, sample 38, boat 176708, tow 17, header 26/03/24): 42 of its 99 length lines are dated
   16/04/24. As SAS, peq takes the header date and tow. Estimated muscle weight / (tow weight × `frac_ech`): 1.56 with
-  them, 0.86 without (0.91–1.01 for the boat's other giant samples that day) → probably another tow, not identified.
+  them, 0.86 without (0.91–1.01 for the boat's other giant samples that day) → probably another tow, not identified: left out (decision 2026-12-23).
+- Header case (2024, boat 17098, October): 12 at-sea tows and 2 port samples (1 and 6) left out as SAS steps 1, 3, 4
+  (`if nbpc=17098 and mois=10 then delete`: no October fishing in ZIFF, VMS, purchase slips; decision 2026-12-23).
+  SAS step 2 does not delete them; no effect (16A is not a step 2 zone).
 
 ### Landings and pooling (step 3 weighting)
 - `years/<year>/landings.csv` (`R/landings.R`): monthly landings, **no pre-summed values**, one row per

@@ -22,7 +22,7 @@ The design and the choices behind each table are in `DESIGN.md`.
 | **Checks** | | |
 | `manifest.yml` | the run (not a table): raw files, code version, parameters, outputs, see below | none |
 | `corrections_applied.csv` | raw record changed by `years/<year>/corrections.csv` | none (SAS `if … then` lines) |
-| `exclusions_applied.csv` | length or muscle weight line left out by `years/<year>/exclusions.csv` | none |
+| `exclusions_applied.csv` | length or muscle weight line, tow or port sample left out by `years/<year>/exclusions.csv` | none |
 | `check_layout_*.csv` | problem, or field, of a raw file; written once by `start_year()`, not by `main.R` | none |
 | `controle_zones.csv` | tow whose zone differs from the zone of its quad (empty = all agree) | step 3 part A print |
 | **Step 1: catch per unit effort (CPUE), at-sea sampling** | | |
@@ -86,10 +86,12 @@ One row per raw record changed by a correction. Empty file: no correction that y
 `new_value`, `reason`, `author`.
 
 ### `exclusions_applied.csv`
-One row per detail line (length class or muscle weight class) left out of the run. Empty file: nothing left out.
-`exclusion` (line of `years/<year>/exclusions.csv`), `dataset`, `file` and `line` (raw file and line in it), `nbpc`,
-`no_ech`, `trait`, `date_header` (from the header), then the fields of the line itself (`date`, `esp`, `taille`,
-`nb_vif`, `nb_mort`… or `poids`…), `reason`, `author`.
+One row per detail line (length class or muscle weight class), or per tow or port sample, left out of the run. Empty
+file: nothing left out.
+`exclusion` (line of `years/<year>/exclusions.csv`), `dataset`, `record` (`detail` = one line; `header` = a tow or sample
+with all its lines), `file` and `line` (raw file and line in it), `nbpc`, `no_ech`, `trait`, `date_header` (from the
+header), `n_detail` (`header`: number of detail lines left out with it), then the fields of the line
+itself (`detail`: `date`, `esp`, `taille`, `nb_vif`, `nb_mort`… or `poids`…), `reason`, `author`.
 
 ### `check_layout_<dataset>_problems.csv` and `_summary.csv`
 Check of a raw file against the layouts, written by `start_year()`. `file` = name of the raw file.

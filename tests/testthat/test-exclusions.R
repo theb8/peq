@@ -14,7 +14,7 @@ cfg <- list(sources = list(inputs = list(taille = list(path = "raw/petflq24.dat"
                                          poids = list(path = "raw/petfpq24.dat"))))
 
 excl <- function(...) {
-  x <- data.frame(dataset = "taille", nbpc = NA_character_, no_ech = NA_character_,
+  x <- data.frame(dataset = "taille", record = "detail", nbpc = NA_character_, no_ech = NA_character_,
                   trait = NA_character_, field = NA_character_, value = NA_character_,
                   n_expected = 1L, reason = "test", author = "me")
   args <- list(...)
@@ -24,7 +24,7 @@ excl <- function(...) {
 by_date <- excl(nbpc = "176708", no_ech = "38", field = "date", value = "16/04/24", n_expected = 2L)
 
 test_that("the lines selected are left out and logged with their raw file and line", {
-  expect_message(out <- exclude_details(raw, by_date, cfg), "1 rows, 2 detail lines left out")
+  expect_message(out <- exclude_records(raw, by_date, cfg), "1 rows, 0 tows .* 2 other detail lines left out")
 
   expect_equal(out$raw$taille$detail$line, c(2L, 6L))
   expect_identical(out$raw$taille$header, raw$taille$header)
@@ -42,7 +42,7 @@ test_that("the lines selected are left out and logged with their raw file and li
 
 test_that("without field every line of the sample is left out; both datasets share one log", {
   both <- rbind(excl(no_ech = "39"), excl(dataset = "poids", field = "poids", value = "12"))
-  out <- suppressMessages(exclude_details(raw, both, cfg))
+  out <- suppressMessages(exclude_records(raw, both, cfg))
 
   expect_equal(out$raw$taille$detail$line, 2:4)
   expect_equal(out$raw$poids$detail$poids, 10L)
@@ -51,8 +51,37 @@ test_that("without field every line of the sample is left out; both datasets sha
   expect_equal(out$log$taille, c(100L, NA))
 })
 
+test_that("record = header leaves out the tow with all its lines", {
+  tow <- excl(record = "header", nbpc = "176708", field = "date", value = "26/03/24")
+  out <- NULL
+  expect_message(out <- exclude_records(raw, tow, cfg),
+                 "1 tows or samples left out with their lines, 0 other")
+
+  expect_equal(out$raw$taille$header$no_ech, 39L)
+  expect_equal(out$raw$taille$detail$line, 6L)
+  expect_equal(out$raw$poids, raw$poids)
+  expect_equal(out$log$record, "header")
+  expect_equal(out$log$line, 1L)
+  expect_equal(out$log$n_detail, 3L)
+
+  # a tow and single lines of another one, in the same log
+  both <- rbind(tow, excl(no_ech = "39"))
+  log <- suppressMessages(exclude_records(raw, both, cfg))$log
+  expect_equal(log$n_detail, c(3L, NA))
+  expect_equal(log$taille, c(NA, 100L))
+})
+
+test_that("a tow and its own lines cannot be left out twice, in either order", {
+  tow <- excl(record = "header", no_ech = "38")
+  expect_error(exclude_records(raw, rbind(tow, by_date), cfg), "another exclusion: 3, 4")
+  expect_error(exclude_records(raw, rbind(by_date, tow), cfg), "another exclusion: 3, 4")
+  expect_error(exclude_records(raw, rbind(tow, tow), cfg), "another exclusion: 1, 2, 3, 4")
+  expect_error(exclude_records(raw, excl(record = "header", field = "taille", value = "89"), cfg),
+               "unknown header field 'taille'")
+})
+
 test_that("no exclusion changes nothing", {
-  out <- suppressMessages(exclude_details(raw, excl()[0, ], cfg))
+  out <- suppressMessages(exclude_records(raw, excl()[0, ], cfg))
   expect_equal(out$raw, raw)
   expect_null(out$log)
 })
@@ -60,14 +89,14 @@ test_that("no exclusion changes nothing", {
 test_that("a wrong exclusion stops the run, all problems together", {
   bad <- rbind(excl(no_ech = "38", n_expected = 2L), excl(field = "speed", value = "1"),
                excl(dataset = "poids", trait = "1"))
-  err <- tryCatch(exclude_details(raw, bad, cfg), error = conditionMessage)
-  expect_match(err, "exclusion line 2 \\(taille\\): selects 3 line\\(s\\), n_expected = 2")
-  expect_match(err, "exclusion line 3 \\(taille\\): unknown detail field 'speed'")
+  err <- tryCatch(exclude_records(raw, bad, cfg), error = conditionMessage)
+  expect_match(err, "exclusion line 2 \\(taille detail\\): selects 3 record\\(s\\), n_expected = 2")
+  expect_match(err, "exclusion line 3 \\(taille detail\\): unknown detail field 'speed'")
   expect_match(err, "key 'trait' does not exist in poids")
 
-  expect_error(exclude_details(raw, rbind(by_date, excl(field = "taille", value = "95")), cfg),
+  expect_error(exclude_records(raw, rbind(by_date, excl(field = "taille", value = "95")), cfg),
                "already left out by another exclusion: 4")
-  expect_error(exclude_details(raw["taille"], excl(dataset = "poids", no_ech = "3"), cfg),
+  expect_error(exclude_records(raw["taille"], excl(dataset = "poids", no_ech = "3"), cfg),
                "no poids file this year")
 })
 
@@ -79,18 +108,20 @@ test_that("read_exclusions checks each row", {
   write()
   expect_equal(nrow(read_exclusions(cfg)), 0)
 
-  write("taille,176708,38,,date,16/04/24,42,other tow,me")
+  write("taille,detail,176708,38,,date,16/04/24,42,other tow,me")
   x <- read_exclusions(cfg)
   expect_identical(x$n_expected, 42L)
   expect_equal(x$value, "16/04/24")
   expect_true(is.na(x$trait))
 
-  write("tail,1,,,,,1,why,me", "taille,1,,,date,,1,why,me", "taille,,,,,,1,why,me",
-        "taille,1,,,,,0,why,me", "taille,1,,,,,1,,me")
+  write("tail,detail,1,,,,,1,why,me", "taille,detail,1,,,date,,1,why,me",
+        "taille,header,,,,,,1,why,me", "taille,detail,1,,,,,0,why,me",
+        "taille,detail,1,,,,,1,,me", "taille,tow,1,,,,,1,why,me")
   err <- tryCatch(read_exclusions(cfg), error = conditionMessage)
   expect_match(err, "dataset must be taille or poids \\(line\\(s\\) 2\\)")
   expect_match(err, "both field and value, or neither \\(line\\(s\\) 3\\)")
   expect_match(err, "at least one of nbpc, no_ech, trait, field \\(line\\(s\\) 4\\)")
   expect_match(err, "n_expected must be a positive integer \\(line\\(s\\) 5\\)")
   expect_match(err, "reason needed \\(line\\(s\\) 6\\)")
+  expect_match(err, "record must be detail or header \\(line\\(s\\) 7\\)")
 })

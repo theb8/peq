@@ -103,3 +103,15 @@ test_that("read_landings stops on invalid rows", {
   expect_match(err, "kg_muscle must be a number >= 0 \\(line\\(s\\) 3\\)")
   expect_match(err, "on two rows \\(line\\(s\\) 3, 4\\)")
 })
+
+test_that("a header-only landings file stops the run but can be filled by import_landings", {
+  cfg <- fixture_cfg()
+  dir.create(cfg$year_dir)
+  write_header_only(landings_columns, file.path(cfg$year_dir, "landings.csv"))  # as start_year()
+  expect_error(read_landings(cfg), "is empty \\(header line only\\).*import_landings\\(cfg\\)")
+
+  with_ziff(ziff_fixture(), {
+    expect_message(import_landings(cfg), "3 row\\(s\\) changed")
+  })
+  expect_equal(nrow(read_landings(cfg)), 3)
+})

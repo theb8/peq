@@ -17,6 +17,7 @@ it in its file.
 | `check_layout.R` | checking a raw file against the layouts (for older years) | `check_layout()` |
 | `start_year.R` | starting a new year: `years/<year>/` and a first layout check | `start_year()` |
 | `corrections.R` | applying `years/<year>/corrections.csv` | `read_corrections()`, `correct_all()` |
+| `exclusions.R` | leaving out the detail lines of `years/<year>/exclusions.csv` | `read_exclusions()`, `exclude_details()` |
 | `prep.R` | tows: 4-digit year, date, positions in decimal degrees | `prep_taille_header()` |
 | `rules.R` | the rules engine (`params/*_rules.csv`, first match wins) | `read_rules()`, `apply_rules()`, `add_rule_column()` |
 | `distance.R` | tow distances (ellipsoid, replaces SAS `GEO_SAS.SUB`) | `add_tow_distance()` |

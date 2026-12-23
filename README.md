@@ -31,7 +31,7 @@ For a year that is not in `years/` yet, see [Adding a year](#adding-a-year) firs
 
 | Sections | Legacy SAS program | What |
 |---|---|---|
-| 1–5 | | settings, check of the raw files (checksums), reading, corrections |
+| 1–5 | | settings, check of the raw files (checksums), reading, corrections, lines left out |
 | 6–10 | step 1 `1-Peq<year>_u_se.sas` | tows: zones, gisements, distances, catch per unit effort (CPUE), map positions |
 | 11 | step 2 `2-Pei<year>___.sas` | proportion of giant and Iceland scallop in the samples |
 | 12 | step 3 `3-Peq<year>__t.sas` | zone check, sizes, dead and pre-recruit percentages |
@@ -57,8 +57,9 @@ results. Run them in the RStudio console, then review the change (git diff) and 
 | `update_length_weight(cfg, fit_ids, reason)` | after a survey fit already in use was redone (`main.R` stops: values differ) | the rows using that fit in `params/length_weight.csv`, **for all years** |
 | `accept_source(cfg, name, reason)` | after a raw file changed for a good reason (`main.R` stops: `CHANGED`) | the checksum in `years/<year>/sources.yml` |
 
-The other files (`corrections.csv`, `pooling.csv`, the rules in `params/`, `layouts/`) have no function: edit them
-directly, in a text editor or in Excel (saved as CSV UTF-8).
+The other files (`corrections.csv`, `exclusions.csv`, `pooling.csv`, the rules in `params/`, `layouts/`) have no
+function: edit them directly, in a text editor or in Excel (saved as CSV UTF-8). Exception: edit `exclusions.csv` only
+in a text editor, because Excel rewrites its dates.
 
 Before using these functions, load peq and the settings of the year (`start_year()` and `check_layout()` do not
 need `cfg`):
@@ -79,8 +80,8 @@ pkgload::load_all(".")
 start_year(2024)
 ```
 
-This finds the raw files, creates `years/2024/` (`sources.yml`, and `corrections.csv`, `pooling.csv`, `landings.csv`
-with only their header line), checks the raw files against the layouts and lists what is left to do. It never
+This finds the raw files, creates `years/2024/` (`sources.yml`, and `corrections.csv`, `exclusions.csv`, `pooling.csv`,
+`landings.csv` with only their header line), checks the raw files against the layouts and lists what is left to do. It never
 overwrites an existing year.
 
 Option `files`: use a raw file with another name (the function lists those it finds):
@@ -120,7 +121,8 @@ check_layout(file, "taille", 2024, layout_year = 2025)
 ```
 
 **3. Type the corrections** in `years/2024/corrections.csv`: errors in individual records, from the SAS programs of
-the year or from the layout check. Leave only the header line if there are none.
+the year or from the layout check. Lengths or muscle weights that must not be used (e.g. they belong to another tow)
+go in `years/2024/exclusions.csv`. Leave only the header line if there are none.
 
 **4. Import the landings** (needs `PEQ_ZIFF` in `.Renviron`)
 
@@ -130,8 +132,6 @@ import_landings(cfg)
 
 It reads `<PEQ_ZIFF>/2024_R/ziff_petoncle.csv`. For a year without this file, type the rows of
 `years/2024/landings.csv` by hand, with their `source`.
-Do not skip this step: `main.R` fails in section 13 (`argument 2 is not a vector`) while the file has only its
-header line.
 
 **5. Choose the length-weight relations** (needs `PEQ_SURVEY_FITS` in `.Renviron`)
 
@@ -174,7 +174,7 @@ These apply to **all years**: changing one also changes the results of the years
 | `R/` | the functions (logic) | [`R/README.md`](R/README.md) |
 | `params/` | rules and parameters, versioned over the years | [`params/README.md`](params/README.md) |
 | `layouts/` | positions of the fields in the raw files, versioned over the years | `params/README.md` |
-| `years/<year>/` | what is specific to one year: raw file list, corrections, landings, pooling | [`years/README.md`](years/README.md) |
+| `years/<year>/` | what is specific to one year: raw file list, corrections, exclusions, landings, pooling | [`years/README.md`](years/README.md) |
 | `outputs/<year>/` | results (git-ignored, rewritten at each run) | [`outputs/README.md`](outputs/README.md) |
 | `tests/testthat/` | unit tests and comparison with the legacy SAS outputs (parity) | |
 | `config.yml` | global settings: default folders, constants (shell → muscle factor 8.3, …) | |

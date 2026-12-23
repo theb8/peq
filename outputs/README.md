@@ -8,8 +8,8 @@ The design and the choices behind each table are in `DESIGN.md`.
 - Plain CSV: comma separator, decimal point, text in double quotes, **empty cell = missing value**.
 - Numbers are written at full precision (not rounded); round when presenting.
 - Column names are the **descriptive names** of `params/field_names.csv`; the French label and **unit** of
-  every column are in the table at the end (**Columns and units**). Two check files keep the SAS names:
-  `corrections_applied.csv` and `controle_zones.csv`.
+  every column are in the table at the end (**Columns and units**). The check files keep the SAS names:
+  `corrections_applied.csv`, `exclusions_applied.csv`, `controle_zones.csv` and `check_layout_*.csv`.
 - Positions in decimal degrees, longitudes **negative** (west).
 - Species (`code_esp`): 1 = pétoncle géant (giant scallop), 2 = pétoncle d'Islande (Iceland scallop).
 - Each table has one row per group of its grouping columns. A group with no data has no row.
@@ -22,6 +22,8 @@ The design and the choices behind each table are in `DESIGN.md`.
 | **Checks** | | |
 | `manifest.yml` | the run (not a table): raw files, code version, parameters, outputs, see below | none |
 | `corrections_applied.csv` | raw record changed by `years/<year>/corrections.csv` | none (SAS `if … then` lines) |
+| `exclusions_applied.csv` | length or muscle weight line left out by `years/<year>/exclusions.csv` | none |
+| `check_layout_*.csv` | problem, or field, of a raw file; written once by `start_year()`, not by `main.R` | none |
 | `controle_zones.csv` | tow whose zone differs from the zone of its quad (empty = all agree) | step 3 part A print |
 | **Step 1: catch per unit effort (CPUE), at-sea sampling** | | |
 | `cpue_tows.csv` | tow (every header of the at-sea file) | `Peq<year>s__u_SE.trait.dbf` |
@@ -82,6 +84,19 @@ One row per raw record changed by a correction. Empty file: no correction that y
 `correction` (line of `years/<year>/corrections.csv`), `dataset` (`taille` = at-sea file, `poids` = port file),
 `line` (line in the raw file), `nbpc`, `no_ech`, `trait` (record key), `field` (field corrected), `old_value`,
 `new_value`, `reason`, `author`.
+
+### `exclusions_applied.csv`
+One row per detail line (length class or muscle weight class) left out of the run. Empty file: nothing left out.
+`exclusion` (line of `years/<year>/exclusions.csv`), `dataset`, `file` and `line` (raw file and line in it), `nbpc`,
+`no_ech`, `trait`, `date_header` (from the header), then the fields of the line itself (`date`, `esp`, `taille`,
+`nb_vif`, `nb_mort`… or `poids`…), `reason`, `author`.
+
+### `check_layout_<dataset>_problems.csv` and `_summary.csv`
+Check of a raw file against the layouts, written by `start_year()`. `file` = name of the raw file.
+- `_problems.csv`, one row per type of problem: `check`, `record` (header or detail), `field`, `n` (number of lines),
+  `examples` (first 3 lines). Only the column names: no problem (the file name is then in `_summary.csv`).
+- `_summary.csv`, one row per field, to judge whether the values make sense: `cols` (positions), `type`, `n` (number of
+  records), `n_missing`, `values` (range, or most frequent values).
 
 ### `controle_zones.csv`
 Tows whose `zone` is not the zone expected from their quad (`z_journ`, `params/zone_journ_rules.csv`).

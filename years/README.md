@@ -45,6 +45,29 @@ The run stops if the key matches another number of records than `n_expected`, or
 `old_value`: the raw data changed since the correction was written, and someone must review it. A rule that
 applies to every record meeting a condition belongs in a `params/*_rules.csv` file instead.
 
+## `exclusions.csv`: length or muscle weight lines left out
+
+`corrections.csv` changes headers; this file leaves out **detail lines**, e.g. lengths that belong to another tow.
+The raw file is not changed. One exclusion per row, applied after the corrections. Every line left out is listed in
+`outputs/<year>/exclusions_applied.csv` (raw file, line number, content, reason).
+
+| Column | Meaning |
+|---|---|
+| `dataset` | `taille` (at-sea file) or `poids` (port file) |
+| `nbpc`, `no_ech`, `trait` | boat, sample, tow **of the header**; blank = any (no `trait` in the port file) |
+| `field`, `value` | only the lines with this value in this field of the detail line (e.g. `date`, `16/04/24`, written as in the raw file); both blank = every line of the sample |
+| `n_expected` | number of lines this must select |
+| `reason`, `author` | why (required), who |
+
+Example: the 42 lengths dated 16/04/24 under the header of sample 38, dated 26/03/24:
+
+```
+taille,176708,38,17,date,16/04/24,42,"Dated 16/04/24 under a tow of 26/03/24: other tow, not identified",name
+```
+
+The run stops if a row selects another number of lines than `n_expected`, or a line already left out by another row.
+The tow itself stays: its CPUE does not change. Edit this file in a text editor: Excel rewrites the dates.
+
 ## `landings.csv`: monthly landings (step 3 weighting)
 
 Muscle weight landed by zone, gisement and month of capture, from the ZIFF (logbook) data. **Do not type it**:
@@ -95,7 +118,7 @@ It creates `years/2024/` and never overwrites it (delete the folder to start aga
   letter case ignored) and their checksums. Other files of the year (e.g. `Petflq01_IDM.DAT`) are listed, not
   used; to use one, give it: `start_year(2001, files = c(taille = "Petflq01_IDM.DAT"))`. A year without port
   file gets only `taille`;
-- `corrections.csv`, `pooling.csv`, `landings.csv` with their header line only.
+- `corrections.csv`, `exclusions.csv`, `pooling.csv`, `landings.csv` with their header line only.
 
 It then checks the raw files with `check_layout()`, with the layouts valid in the year or, when there are none
 yet, those of the closest year that has some, writes the problems and field summaries to

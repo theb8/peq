@@ -56,9 +56,10 @@ peq/
 │   ├── sources.yml           # which raw files under Commercial/ + sha256 checksums
 │   ├── landings.csv
 │   ├── pooling.csv
-│   └── corrections.csv
+│   ├── corrections.csv
+│   └── exclusions.csv
 ├── R/
-│   ├── config.R  sources.R  start_year.R  read.R  check_layout.R  landings.R  rules.R  corrections.R
+│   ├── config.R  sources.R  start_year.R  read.R  check_layout.R  landings.R  rules.R  corrections.R  exclusions.R
 │   ├── prep.R  distance.R  estimate.R  species.R  length_weight.R  sizefreq.R
 │   ├── pooling.R  weighting.R  portsample.R  portweight.R  field_names.R  legacy.R
 │   ├── export.R  manifest.R
@@ -136,7 +137,7 @@ carries a copy of the table, kept in step by `test-field_names.R`.
 - Built 2026-12-21. Run by hand once per year (not a `main.R` section): creates `years/<year>/` (stops if it
   exists) with `sources.yml` (inputs `petflq<yy>.dat` / `petfpq<yy>.dat` found in `data/raw`, case ignored;
   other files of the year such as `_IDM`, `_taille`, `PETFLQQ90` are listed, chosen only with `files =`; no port
-  file → `taille` only, no at-sea file → stop) and header-only `corrections.csv`, `pooling.csv`, `landings.csv`
+  file → `taille` only, no at-sea file → stop) and header-only `corrections.csv`, `exclusions.csv`, `pooling.csv`, `landings.csv`
   (columns from `correction_columns`, `pooling_columns`, `landings_columns`).
 - Runs `check_layout()` with the layouts of the closest year that has them (`nearest_layout_year()`), writes
   `outputs/<year>/check_layout_<dataset>_problems.csv` / `_summary.csv` and prints what is left to do, with the
@@ -173,6 +174,18 @@ carries a copy of the table, kept in step by `test-field_names.R`.
 - Applied corrections are logged to `outputs/<year>/corrections_applied.csv`.
 - Legacy equivalent: `if nbpc=176089 and larg_m=4.9 then larg_m=4.8;` (silently does nothing if no match).
 - Sample date reassignment (e.g. 2000: `if zone="16F" and mois=05 and jour in(29,30,31) then mois=6;`) is a correction on `mois`.
+
+### Exclusions (`years/<year>/exclusions.csv`, `R/exclusions.R`)
+- Built 2026-12-22. Leaves **detail lines** out (corrections only change headers). Columns: `dataset, nbpc, no_ech,
+  trait, field, value, n_expected, reason, author`: header key (blank = any, after the corrections) and one field
+  value of the detail line. Same fail-loudly rule: another number of lines than `n_expected` stops the run.
+- Log: `outputs/<year>/exclusions_applied.csv`, one row per line left out, rewritten at each run. Not in
+  `check_layout_*_problems.csv`: that one is written once by `start_year()`, one row per type of problem, and
+  describes the raw file, not what a run did.
+- The header (tow) stays: CPUE unchanged. A parity test with SAS must not apply them (SAS uses every line).
+- Case it was built for (2024, sample 38, boat 176708, tow 17, header 26/03/24): 42 of its 99 length lines are dated
+  16/04/24. As SAS, peq takes the header date and tow. Estimated muscle weight / (tow weight × `frac_ech`): 1.56 with
+  them, 0.86 without (0.91–1.01 for the boat's other giant samples that day) → probably another tow, not identified.
 
 ### Landings and pooling (step 3 weighting)
 - `years/<year>/landings.csv` (`R/landings.R`): monthly landings, **no pre-summed values**, one row per

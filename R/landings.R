@@ -129,7 +129,7 @@ import_landings <- function(cfg, file = ziff_file(cfg)) {
   new <- ziff_landings(cfg, file)
   path <- file.path(cfg$year_dir, "landings.csv")
   if (file.exists(path)) {
-    changes <- compare_landings(read_landings(cfg), new)
+    changes <- compare_landings(read_landings(cfg, allow_empty = TRUE), new)
     if (nrow(changes) == 0) {
       message(path, ": no change")
     } else {
@@ -150,10 +150,13 @@ import_landings <- function(cfg, file = ziff_file(cfg)) {
 #'
 #' Reads `years/<year>/landings.csv` (written by [import_landings()], or typed
 #' by hand for years without ZIFF, with their `source`). Stops if the file is
-#' missing or a row is invalid (line numbers given).
+#' missing, has only its header line (as created by [start_year()]) or a row is
+#' invalid (line numbers given).
 #'
 #' @param cfg Configuration from [load_config()].
-read_landings <- function(cfg) {
+#' @param allow_empty TRUE accepts a file with only its header line (used by
+#'   [import_landings()], which fills it).
+read_landings <- function(cfg, allow_empty = FALSE) {
   path <- file.path(cfg$year_dir, "landings.csv")
   if (!file.exists(path)) {
     stop(path, " not found. Create it from the ZIFF file with import_landings(cfg).",
@@ -164,6 +167,11 @@ read_landings <- function(cfg) {
   missing <- setdiff(landings_columns, names(x))
   if (length(missing) > 0) {
     stop(path, ": missing column(s) ", paste(missing, collapse = ", "), call. = FALSE)
+  }
+  if (nrow(x) == 0 && !allow_empty) {
+    stop(path, " is empty (header line only). Fill it from the ZIFF file with ",
+         "import_landings(cfg), or type its rows by hand, with their source, for a year ",
+         "without ZIFF file.", call. = FALSE)
   }
   x <- x[landings_columns]
   line <- seq_len(nrow(x)) + 1L

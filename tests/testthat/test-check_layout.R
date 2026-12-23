@@ -33,6 +33,8 @@ test_that("a file that fits its layouts has no problems", {
   out <- check(c("1123 1", "2 1 12", "2 1  3", "1456 2", "2 2  4"), root)
 
   expect_equal(nrow(out$problems), 0)
+  expect_equal(names(out$problems)[1], "file")
+  expect_true(all(out$summary$file == "raw.dat"))
   expect_equal(out$summary$values[out$summary$field == "nbpc"], "123 to 456")
 })
 
@@ -41,6 +43,7 @@ test_that("each kind of problem is reported, all at once", {
   out <- check(c("note", "1123 1 X", "2 1 1A", "2 3  3", "1456 2", "2 1  4"), root)
   found <- paste(out$problems$check, out$problems$field)
 
+  expect_true(all(out$problems$file == "raw.dat"))
   expect_setequal(found, c("record type not 1 or 2 v1", "first line is not a header v1",
                            "text in uncovered column col 8", "invalid integer nb",
                            "code not in code_lists.csv esp",

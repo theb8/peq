@@ -23,7 +23,8 @@ read_code_lists <- function(year, root = ".") {
 #'
 #' Prints a short report and returns (invisibly) a list with `problems` (one
 #' row per problem) and `summary` (one row per field: missing values, range or
-#' most frequent values) to judge plausibility.
+#' most frequent values) to judge plausibility. Their first column, `file`, is
+#' the name of the raw file.
 #'
 #' @param path Raw file.
 #' @param dataset Layout name ("taille" or "poids").
@@ -40,7 +41,7 @@ check_layout <- function(path, dataset, year, root = ".", encoding = "latin1",
   add <- function(check, record, field, line_no, values) {
     examples <- utils::head(paste0("line ", line_no, ": '", values, "'"), 3)
     problems[[length(problems) + 1]] <<- data.frame(
-      check = check, record = record, field = field, n = length(line_no),
+      file = basename(path), check = check, record = record, field = field, n = length(line_no),
       examples = paste(examples, collapse = "; "))
   }
 
@@ -105,16 +106,16 @@ check_layout <- function(path, dataset, year, root = ".", encoding = "latin1",
 
   result <- list(
     problems = if (length(problems) > 0) do.call(rbind, problems) else
-      data.frame(check = character(0), record = character(0), field = character(0),
+      data.frame(file = character(0), check = character(0), record = character(0), field = character(0),
                  n = integer(0), examples = character(0)),
-    summary = do.call(rbind, summary)
+    summary = data.frame(file = basename(path), do.call(rbind, summary))
   )
 
   message(basename(path), " (", year, ") with the ", dataset, " layouts of ", layout_year, ": ",
           sum(type == "1"), " headers, ", sum(type == "2"), " details, ",
           nrow(result$problems), " problem(s)")
   if (nrow(result$problems) > 0) {
-    message(paste(utils::capture.output(print(result$problems, right = FALSE, row.names = FALSE)),
+    message(paste(utils::capture.output(print(result$problems[-1], right = FALSE, row.names = FALSE)),
                   collapse = "\n"))
   }
   invisible(result)

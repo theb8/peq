@@ -47,14 +47,22 @@ sources <- check_sources(cfg)
 raw <- read_all_raw(cfg)
 
 
-# ---- 5. Corrections ---------------------------------------------------------
+# ---- 5. Corrections and exclusions ------------------------------------------
 # Applies years/<year>/corrections.csv. The list of corrections applied is
 # saved in outputs/<year>/corrections_applied.csv.
+# Then leaves out the length (or muscle weight) lines selected in
+# years/<year>/exclusions.csv, e.g. lines that belong to another tow. Every
+# line left out is listed in outputs/<year>/exclusions_applied.csv.
 
 corrections <- read_corrections(cfg)
 corrected <- correct_all(raw, corrections)
 raw <- corrected$raw
 write_output(corrected$log, cfg, "corrections_applied.csv")
+
+exclusions <- read_exclusions(cfg)
+excluded <- exclude_details(raw, exclusions, cfg)
+raw <- excluded$raw
+write_output(excluded$log, cfg, "exclusions_applied.csv")
 
 
 # ---- 6. Prepare the at-sea sampling tows ------------------------------------

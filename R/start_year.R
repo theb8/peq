@@ -23,8 +23,8 @@ legacy_extensions <- c("sas", "htm", "lst", "out", "dbf")
 #'   checksums. Files with other names for the year (e.g. `Petflq01_IDM.DAT`,
 #'   `PETFLQQ90.DAT`) are listed, not used: give `files` to choose one. A year
 #'   without port file has only `taille`;
-#' - `corrections.csv`, `pooling.csv`, `landings.csv` with their header line
-#'   only, to fill.
+#' - `corrections.csv`, `exclusions.csv`, `pooling.csv`, `landings.csv` with
+#'   their header line only, to fill.
 #'
 #' Then checks each raw file with [check_layout()], using the layouts valid in
 #' the year or, if there are none yet, those of the closest year that has some.
@@ -56,9 +56,11 @@ start_year <- function(year, files = NULL, root = ".") {
   dir.create(cfg$year_dir, recursive = TRUE)
   write_sources(list(inputs = inputs), file.path(cfg$year_dir, "sources.yml"))
   write_header_only(correction_columns, file.path(cfg$year_dir, "corrections.csv"))
+  write_header_only(exclusion_columns, file.path(cfg$year_dir, "exclusions.csv"))
   write_header_only(pooling_columns, file.path(cfg$year_dir, "pooling.csv"))
   write_header_only(landings_columns, file.path(cfg$year_dir, "landings.csv"))
-  message("created: years/", year, "/ (sources.yml, corrections.csv, pooling.csv, landings.csv)")
+  message("created: years/", year, "/ (sources.yml, corrections.csv, exclusions.csv, pooling.csv, ",
+          "landings.csv)")
 
   checks <- list()
   layout_years <- integer(0)
@@ -193,7 +195,8 @@ start_year_todo <- function(cfg, checks, layout_years) {
     "  2. Rules and relations in params/ (zones, gisements, length_weight.csv, ...): extend\n",
     "     their validity or add rows, from the ", year, " SAS programs. The run stops on a\n",
     "     record no rule matches.\n",
-    "  3. years/", year, "/corrections.csv and pooling.csv: from the ", year, " SAS programs.\n",
+    "  3. years/", year, "/corrections.csv and pooling.csv: from the ", year, " SAS programs;\n",
+    "     exclusions.csv: detail lines to leave out (e.g. they belong to another tow).\n",
     "  4. years/", year, "/landings.csv: import_landings(cfg) when ZIFF has the year, else typed\n",
     "     by hand with their source.\n",
     "  5. Parity test: register the legacy outputs it uses in sources.yml (legacy_outputs).\n",

@@ -45,6 +45,8 @@ test_that("start_year writes sources.yml, the empty CSVs and the layout check", 
   expect_equal(readLines(file.path(cfg$year_dir, "landings.csv")),
                paste(landings_columns, collapse = ","))
   expect_equal(nrow(read_corrections(cfg)), 0)
+  expect_equal(readLines(file.path(cfg$year_dir, "exclusions.csv")),
+               paste(exclusion_columns, collapse = ","))
 
   expect_equal(nrow(out$layout_checks$taille$problems), 0)
   expect_true(file.exists(file.path(cfg$out_dir, "check_layout_taille_summary.csv")))

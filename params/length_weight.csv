@@ -41,3 +41,8 @@ valid_from,valid_to,zone,esp,step,s_zone,slope,intercept,status,origin,fit_id,so
 ,,20C,1,3,Centre,3.16853,-11.8041,archived,legacy_sas,,"3-Peq2025__t.sas l. 1332, commented out: ""2008 rech. Centre""; years of use unknown",
 ,,20A,1,3,Centre,3.02344,-11.19171,archived,legacy_sas,,"3-Peq2025__t.sas l. 1337, commented out: ""2005 rech."", applied by quad (secteur CENTRE: HC50-HC54, HD50-HD53, HB52, HB53); years of use unknown",
 ,,20A,2,3,Centre,2.96982,-10.56082,archived,legacy_sas,,"3-Peq2025__t.sas l. 1340, commented out: ""2005 rech."", applied by quad (secteur CENTRE: HC50-HC54, HD50-HD53, HB52, HB53); years of use unknown",
+2025,2025,16D,2,,global,3.0964478,-11.140306,in_use,survey_fit,2025_16E_global_I,select_length_weight(): survey fit of 16E 2025 (same year),2026-12-23 (theb8)
+2025,2025,16E,2,,global,3.0964478,-11.140306,in_use,survey_fit,2025_16E_global_I,select_length_weight(): survey fit of 16E 2025 (same year),2026-12-23 (theb8)
+2025,2025,16F,2,,global,2.9448526,-10.60911,in_use,survey_fit,2025_16F_global_I,select_length_weight(): survey fit of 16F 2025 (same year),2026-12-23 (theb8)
+2025,2025,20A,1,,global,3.2206311,-12.039609,in_use,survey_fit,2024_20A_global_G + 2026_20A_global_G,"select_length_weight(): survey fit of 20A 2024, 2026 (mean of 2024, 2026, 1 year(s) away)",2026-12-23 (theb8)
+2025,2025,20F,1,,global,3.2206311,-12.039609,in_use,survey_fit,2024_20A_global_G + 2026_20A_global_G,"select_length_weight(): survey fit of 20A 2024, 2026 (mean of 2024, 2026, 1 year(s) away)",2026-12-23 (theb8)
